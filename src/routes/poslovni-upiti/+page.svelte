@@ -1,8 +1,10 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { networkingPosts, showSampleContent } from '$lib/data';
-	import { enquiryUrl } from '$lib/enquiry';
-	import { reveal } from '$lib/actions/reveal';
+	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { networkingPosts, showSampleContent } from '#lib/data.js';
+	import { enquiryUrl } from '#lib/enquiry.js';
+	import { reveal } from '#lib/actions/reveal.js';
 
 	const posts = showSampleContent ? networkingPosts : [];
 
@@ -14,22 +16,22 @@
 
 	const filteredPosts = $derived(
 		posts.filter((post) => {
-			const type = i18n.lang === 'sr' ? post.type_sr : post.type_en;
-			const title = (i18n.lang === 'sr' ? post.title_sr : post.title_en).toLowerCase();
-			const desc = (i18n.lang === 'sr' ? post.desc_sr : post.desc_en).toLowerCase();
+			const type = getLocale() === 'sr' ? post.type_sr : post.type_en;
+			const title = (getLocale() === 'sr' ? post.title_sr : post.title_en).toLowerCase();
+			const desc = (getLocale() === 'sr' ? post.desc_sr : post.desc_en).toLowerCase();
 			const q = search.trim().toLowerCase();
 			const matchSearch = !q || title.includes(q) || desc.includes(q) || post.company.toLowerCase().includes(q);
-			const matchType = active === 0 || type === (i18n.lang === 'sr' ? types_sr[active] : types_en[active]);
+			const matchType = active === 0 || type === (getLocale() === 'sr' ? types_sr[active] : types_en[active]);
 			return matchSearch && matchType;
 		})
 	);
 
-	// Icons for the six kinds of enquiries (same order as i18n.t.ui.networkTypes)
+	// Icons for the six kinds of enquiries (same order as lists.uiNetworkTypes())
 	const kindIcons = ['handshake', 'truck', 'spark', 'export', 'chart', 'b2b'];
 </script>
 
 <svelte:head>
-	<title>{i18n.t.networking.heading} — Semberija.app</title>
+	<title>{m.networking_heading()} — Semberija.app</title>
 </svelte:head>
 
 {#snippet kindIcon(kind: string)}
@@ -56,32 +58,32 @@
 	<div class="top-glow" aria-hidden="true"></div>
 	<div class="top-lines" aria-hidden="true"></div>
 	<div class="container">
-		<span class="page-label"><span class="page-label-dot"></span>{i18n.t.nav.network}</span>
-		<h1>{i18n.t.networking.heading}</h1>
-		<p class="page-sub">{i18n.t.networking.sub}</p>
+		<span class="page-label"><span class="page-label-dot"></span>{m.nav_network()}</span>
+		<h1>{m.networking_heading()}</h1>
+		<p class="page-sub">{m.networking_sub()}</p>
 
 		{#if posts.length}
 			<!-- Search + type filter (shown once posts exist) -->
 			<div class="filter-bar" role="search">
 				<div class="fb-field fb-query">
 					<svg class="fb-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-					<input type="search" bind:value={search} placeholder={i18n.t.ui.searchNetwork} aria-label={i18n.t.ui.searchNetwork} autocomplete="off" />
+					<input type="search" bind:value={search} placeholder={m.ui_search_network()} aria-label={m.ui_search_network()} autocomplete="off" />
 				</div>
 			</div>
-			<div class="type-chips" role="group" aria-label={i18n.t.nav.network}>
-				{#each i18n.t.networking.types as label, i}
+			<div class="type-chips" role="group" aria-label={m.nav_network()}>
+				{#each lists.networkingTypes() as label, i}
 					<button type="button" class="type-chip" class:active={active === i} aria-pressed={active === i} onclick={() => (active = i)}>{label}</button>
 				{/each}
 			</div>
 		{:else}
 			<div class="hero-btns">
 				<a href={enquiryUrl('b2b')} class="btn-main">
-					<span>{i18n.t.board.submit}</span>
+					<span>{m.board_submit()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
 				</a>
-				<a href="/b2b-povezivanje" class="btn-ghost">{i18n.t.nav.b2b}</a>
+				<a href={localizeHref('/b2b-povezivanje')} class="btn-ghost">{m.nav_b2b()}</a>
 			</div>
 		{/if}
 	</div>
@@ -108,10 +110,10 @@
 					</span>
 				</div>
 				<div class="board-copy">
-					<h2>{i18n.t.board.enqTitle}</h2>
-					<p>{i18n.t.board.enqDesc}</p>
+					<h2>{m.board_enq_title()}</h2>
+					<p>{m.board_enq_desc()}</p>
 					<a href={enquiryUrl('b2b')} class="btn-main dark">
-						<span>{i18n.t.board.submit}</span>
+						<span>{m.board_submit()}</span>
 						<span class="btn-main-arrow" aria-hidden="true">
 							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
@@ -123,16 +125,16 @@
 				<span class="empty-icon" aria-hidden="true">
 					<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/><path d="M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg>
 				</span>
-				<p>{i18n.t.ui.noResults}</p>
-				<button type="button" class="ghost-btn" onclick={() => { search = ''; active = 0; }}>{i18n.t.ecosystem.clear}</button>
+				<p>{m.ui_no_results()}</p>
+				<button type="button" class="ghost-btn" onclick={() => { search = ''; active = 0; }}>{m.ecosystem_clear()}</button>
 			</div>
 		{:else}
 			<div class="net-grid">
 				{#each filteredPosts as post (post.id)}
 					<article class="net-card">
-						<span class="net-type"><span class="net-type-dot" aria-hidden="true"></span>{i18n.lang === 'sr' ? post.type_sr : post.type_en}</span>
-						<h3>{i18n.lang === 'sr' ? post.title_sr : post.title_en}</h3>
-						<p>{i18n.lang === 'sr' ? post.desc_sr : post.desc_en}</p>
+						<span class="net-type"><span class="net-type-dot" aria-hidden="true"></span>{getLocale() === 'sr' ? post.type_sr : post.type_en}</span>
+						<h3>{getLocale() === 'sr' ? post.title_sr : post.title_en}</h3>
+						<p>{getLocale() === 'sr' ? post.desc_sr : post.desc_en}</p>
 						<div class="net-footer">
 							<div class="net-company">
 								<span class="net-avatar" aria-hidden="true">{post.company.charAt(0)}</span>
@@ -141,7 +143,7 @@
 									{#if post.city}<small>{post.city}</small>{/if}
 								</span>
 							</div>
-							<a href={enquiryUrl('b2b', post.company)} class="net-btn" aria-label="{i18n.t.networking.contact}: {post.company}">
+							<a href={enquiryUrl('b2b', post.company)} class="net-btn" aria-label="{m.networking_contact()}: {post.company}">
 								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
 							</a>
 						</div>
@@ -152,9 +154,9 @@
 
 		<!-- Kinds of enquiries -->
 		<div class="kinds">
-			<span class="section-kicker">{i18n.t.networking.kindsHeading}</span>
+			<span class="section-kicker">{m.networking_kinds_heading()}</span>
 			<div class="kinds-grid">
-				{#each i18n.t.ui.networkTypes as label, i}
+				{#each lists.uiNetworkTypes() as label, i}
 					<a href={enquiryUrl('b2b')} class="kind">
 						<span class="kind-icon">{@render kindIcon(kindIcons[i])}</span>
 						<span class="kind-label">{label}</span>
@@ -174,12 +176,12 @@
 					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg>
 				</span>
 				<div>
-					<h2>{i18n.t.networking.proposalHeading}</h2>
-					<p>{i18n.t.networking.proposalDesc}</p>
+					<h2>{m.networking_proposal_heading()}</h2>
+					<p>{m.networking_proposal_desc()}</p>
 				</div>
 			</div>
 			<a href={enquiryUrl('b2b')} class="btn-main">
-				<span>{i18n.t.board.submit}</span>
+				<span>{m.board_submit()}</span>
 				<span class="btn-main-arrow" aria-hidden="true">
 					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 				</span>
@@ -257,7 +259,7 @@
 	}
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.8rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.8rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -450,7 +452,7 @@
 	}
 	.board-copy h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.6rem, 3vw, 2.3rem);
+		font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.3rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -685,7 +687,7 @@
 	}
 	.post-cta h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.5rem, 3vw, 2.1rem);
+		font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -695,19 +697,25 @@
 	.post-cta .btn-main { align-self: flex-start; }
 
 	/* ─── Responsive ─── */
-	@media (min-width: 600px) {
+	@media (min-width: 37.5em) {
 		.net-grid, .kinds-grid { grid-template-columns: repeat(2, 1fr); }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.board-empty { grid-template-columns: 0.9fr 1.1fr; }
 		.post-cta { flex-direction: row; align-items: center; justify-content: space-between; }
 		.post-cta .btn-main { align-self: center; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.net-grid, .kinds-grid { grid-template-columns: repeat(3, 1fr); }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.btn-main, .btn-main-arrow, .net-card, .net-card::before, .net-btn, .kind, .kind-icon, .kind-arrow { transition: none; }
+		/* Movement off; colour and shadow fades stay */
+		.btn-main, .btn-main-arrow, .net-card::before { transition: none; }
+		.net-card { transition: box-shadow 0.45s ease; }
+		.net-btn { transition: background 0.35s ease; }
+		.kind { transition: box-shadow 0.4s ease; }
+		.kind-icon { transition: background 0.35s ease; }
+		.kind-arrow { transition: background 0.3s ease, color 0.3s ease; }
 		.btn-main:hover, .btn-main:hover .btn-main-arrow, .net-card:hover, .net-btn:hover, .kind:hover, .kind:hover .kind-icon, .kind:hover .kind-arrow { transform: none; }
 	}
 </style>

@@ -1,18 +1,19 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { reveal } from '$lib/actions/reveal';
-	import { platformModules } from '$lib/platform';
-	import HowItWorks from '$lib/components/HowItWorks.svelte';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { reveal } from '#lib/actions/reveal.js';
+	import { platformModules } from '#lib/platform.js';
+	import HowItWorks from '#lib/components/HowItWorks.svelte';
 
-	const p = $derived(i18n.t.platform);
 	// Module highlighted in the hero board; board tiles and module cards share it
 	let hovered = $state(-1);
 </script>
 
 <svelte:head>
-	<title>{i18n.t.seo.platformTitle}</title>
-	<meta property="og:title" content={i18n.t.seo.platformTitle} />
-	<meta name="description" content={p.desc} />
+	<title>{m.seo_platform_title()}</title>
+	<meta property="og:title" content={m.seo_platform_title()} />
+	<meta name="description" content={m.platform_desc()} />
 </svelte:head>
 
 {#snippet modIcon(id: string, size: number)}
@@ -64,17 +65,17 @@
 		<div class="top-lines" aria-hidden="true"></div>
 		<div class="container hero-grid">
 			<div>
-				<span class="page-label"><span class="page-label-dot"></span>{p.label}</span>
-				<h1>{#each p.heading.split(/(?<=\.)\s+/) as line, li}{#if li}<br />{/if}{line}{/each}</h1>
-				<p class="page-sub">{p.desc}</p>
+				<span class="page-label"><span class="page-label-dot"></span>{m.platform_label()}</span>
+				<h1>{#each m.platform_heading().split(/(?<=\.)\s+/) as line, li}{#if li}<br />{/if}{line}{/each}</h1>
+				<p class="page-sub">{m.platform_desc()}</p>
 				<div class="hero-btns">
-					<a href="/kontakt?tip=registracija" class="btn-main">
-						<span>{i18n.t.nav.listCta}</span>
+					<a href={localizeHref('/kontakt?tip=registracija')} class="btn-main">
+						<span>{m.nav_list_cta()}</span>
 						<span class="btn-main-arrow" aria-hidden="true">
 							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
 					</a>
-					<a href="#moduli" class="btn-ghost">{p.modulesHeading}</a>
+					<a href="#moduli" class="btn-ghost">{m.platform_modules_heading()}</a>
 				</div>
 			</div>
 
@@ -83,13 +84,13 @@
 				<div class="board-head" aria-hidden="true">
 					<span class="board-dot"></span>
 					<span class="board-title">Semberija.app</span>
-					<span class="board-count">{String(p.modules.length).padStart(2, '0')}</span>
+					<span class="board-count">{String(lists.platformModules().length).padStart(2, '0')}</span>
 				</div>
 				<div class="board-grid">
-					{#each p.modules as mod, i}
+					{#each lists.platformModules() as mod, i}
 						{@const meta = platformModules[i]}
 						<a
-							href={meta.href}
+							href={localizeHref(meta.href)}
 							class="board-tile"
 							class:active={hovered === i}
 							class:dev={!!meta.status}
@@ -114,16 +115,16 @@
 		<div class="container">
 			<div class="results-head">
 				<span class="results-count">
-					<strong>{p.modules.length}</strong>
-					{p.modulesHeading}
+					<strong>{lists.platformModules().length}</strong>
+					{m.platform_modules_heading()}
 				</span>
 				<span class="results-line" aria-hidden="true"></span>
 			</div>
 			<div class="modules-grid">
-				{#each p.modules as mod, i}
+				{#each lists.platformModules() as mod, i}
 					{@const meta = platformModules[i]}
 					<a
-						href={meta.href}
+						href={localizeHref(meta.href)}
 						class="module"
 						class:featured={i === 0}
 						class:linked={hovered === i}
@@ -136,7 +137,7 @@
 							{#if meta.status}
 								<span class="module-status">
 									<span class="module-status-dot"></span>
-									{meta.status === 'dev' ? p.statusDev : p.statusSoon}
+									{meta.status === 'dev' ? m.platform_status_dev() : m.platform_status_soon()}
 								</span>
 							{:else}
 								<span class="module-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
@@ -171,12 +172,12 @@
 		<div class="body-backdrop" aria-hidden="true"></div>
 		<div class="container">
 			<div class="section-head">
-				<span class="section-kicker">{p.benefitsLabel}</span>
-				<h2>{p.benefitsHeading}</h2>
-				<p>{p.benefitsDesc}</p>
+				<span class="section-kicker">{m.platform_benefits_label()}</span>
+				<h2>{m.platform_benefits_heading()}</h2>
+				<p>{m.platform_benefits_desc()}</p>
 			</div>
 			<ul class="benefits">
-				{#each p.benefits as b, i}
+				{#each lists.platformBenefits() as b, i}
 					<li class="benefit">
 						<span class="benefit-icon">{@render benefitIcon(i)}</span>
 						<div>
@@ -195,12 +196,12 @@
 						<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M12 9v6M9 12h6"/></svg>
 					</span>
 					<div>
-						<h2>{p.joinHeading}</h2>
-						<p>{p.joinDesc}</p>
+						<h2>{m.platform_join_heading()}</h2>
+						<p>{m.platform_join_desc()}</p>
 					</div>
 				</div>
-				<a href="/kontakt?tip=registracija" class="btn-main">
-					<span>{i18n.t.nav.listCta}</span>
+				<a href={localizeHref('/kontakt?tip=registracija')} class="btn-main">
+					<span>{m.nav_list_cta()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
@@ -284,7 +285,7 @@
 	}
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.6rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.6rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -453,7 +454,7 @@
 		white-space: nowrap;
 	}
 	/* Phones: the count label may wrap rather than run past the card */
-	@media (max-width: 599px) {
+	@media (max-width: 37.4375em) {
 		.results-count { white-space: normal; min-width: 0; }
 	}
 	.results-count strong {
@@ -614,7 +615,7 @@
 	}
 	.module.featured:hover .module-icon, .module.featured.linked .module-icon { background: linear-gradient(150deg, #c42a38 0%, var(--cta) 100%); }
 	.module.featured .module-num { color: rgba(250,249,246,0.5); }
-	.module.featured h3 { color: #FAF9F6; font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.03em; }
+	.module.featured h3 { color: #FAF9F6; font-size: clamp(1.5rem, 1.04rem + 1.3vw, 2rem); letter-spacing: -0.03em; }
 	.module.featured .module-desc { color: #FAF9F6; font-size: 1.02rem; }
 	.module.featured .module-detail { color: rgba(250,249,246,0.75); border-left-color: rgba(240,106,117,0.6); max-width: 60ch; }
 	.module.featured .module-foot { border-top-color: rgba(255,255,255,0.12); }
@@ -638,7 +639,7 @@
 	.section-kicker::before { content: ''; width: 18px; height: 2px; border-radius: 2px; background: var(--accent-line); }
 	.section-head h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+		font-size: clamp(1.8rem, 1.44rem + 1.8vw, 2.6rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -726,7 +727,7 @@
 	}
 	.join h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.5rem, 3vw, 2.1rem);
+		font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -736,15 +737,15 @@
 	.join .btn-main { align-self: flex-start; }
 
 	/* ─── Responsive ─── */
-	@media (min-width: 640px) {
+	@media (min-width: 40em) {
 		.modules-grid, .benefits { grid-template-columns: repeat(2, 1fr); }
 		.module.featured { grid-column: 1 / -1; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.join { flex-direction: row; align-items: center; justify-content: space-between; }
 		.join .btn-main { align-self: center; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.hero-grid { grid-template-columns: 1.1fr 0.9fr; }
 		.modules-grid, .benefits { grid-template-columns: repeat(3, 1fr); }
 		/* 9 modules: a clean 3 × 3 grid, the featured card keeps its dark style without spanning */

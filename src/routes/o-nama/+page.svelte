@@ -1,24 +1,25 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { reveal } from '$lib/actions/reveal';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { reveal } from '#lib/actions/reveal.js';
 
 	// Editorial About page: numbered chapters with a table of contents, founder within the narrative, no photos.
-	const a = $derived(i18n.t.aboutPage);
 
 	const chapters = $derived([
-		{ id: 'platforma', label: a.platform.label },
-		{ id: 'vizija', label: a.vision.label },
-		{ id: 'ponuda', label: a.offer.heading },
-		{ id: 'osnivac', label: a.founder.label },
-		{ id: 'zoe-milano', label: a.zoe.label },
-		{ id: 'buducnost', label: a.future.label }
+		{ id: 'platforma', label: m.about_page_platform_label() },
+		{ id: 'vizija', label: m.about_page_vision_label() },
+		{ id: 'ponuda', label: m.about_page_offer_heading() },
+		{ id: 'osnivac', label: m.about_page_founder_label() },
+		{ id: 'zoe-milano', label: m.about_page_zoe_label() },
+		{ id: 'buducnost', label: m.about_page_future_label() }
 	]);
 </script>
 
 <svelte:head>
-	<title>{i18n.t.seo.aboutTitle}</title>
-	<meta property="og:title" content={i18n.t.seo.aboutTitle} />
-	<meta name="description" content={a.intro[0]} />
+	<title>{m.seo_about_title()}</title>
+	<meta property="og:title" content={m.seo_about_title()} />
+	<meta name="description" content={m.about_page_intro_1()} />
 </svelte:head>
 
 {#snippet offerIcon(i: number)}
@@ -44,21 +45,21 @@
 		<div class="top-lines" aria-hidden="true"></div>
 		<div class="container hero-grid">
 			<div>
-				<span class="page-label"><span class="page-label-dot"></span>{a.label}</span>
-				<h1>{a.heading}</h1>
+				<span class="page-label"><span class="page-label-dot"></span>{m.about_page_label()}</span>
+				<h1>{m.about_page_heading()}</h1>
 				<div class="intro">
-					{#each a.intro as paragraph}
+					{#each lists.aboutPageIntro() as paragraph}
 						<p>{paragraph}</p>
 					{/each}
 				</div>
 				<span class="hero-places" aria-hidden="true">
 					<span class="hero-places-dot"></span>
-					{a.founder.places}
+					{m.about_page_founder_places()}
 				</span>
 			</div>
 
 			<!-- Table of contents -->
-			<nav class="toc" aria-label={a.label}>
+			<nav class="toc" aria-label={m.about_page_label()}>
 				{#each chapters as ch, i (ch.id)}
 					<a href="#{ch.id}" class="toc-item">
 						<span class="toc-num">{String(i + 1).padStart(2, '0')}</span>
@@ -77,34 +78,34 @@
 			<article class="chapter" id="platforma">
 				<header class="chapter-head">
 					<span class="chapter-num" aria-hidden="true">01</span>
-					<span class="chapter-label">{a.platform.label}</span>
-					<h2>{#each a.platform.heading.split(/(?<=\.)\s+/) as line, li}{#if li}<br />{/if}{line}{/each}</h2>
+					<span class="chapter-label">{m.about_page_platform_label()}</span>
+					<h2>{#each m.about_page_platform_heading().split(/(?<=\.)\s+/) as line, li}{#if li}<br />{/if}{line}{/each}</h2>
 				</header>
 				<div class="chapter-body">
-					{#each a.platform.body as paragraph}<p>{paragraph}</p>{/each}
+					{#each lists.aboutPagePlatformBody() as paragraph}<p>{paragraph}</p>{/each}
 				</div>
 			</article>
 
 			<article class="chapter" id="vizija">
 				<header class="chapter-head">
 					<span class="chapter-num" aria-hidden="true">02</span>
-					<span class="chapter-label">{a.vision.label}</span>
-					<h2>{a.vision.heading}</h2>
+					<span class="chapter-label">{m.about_page_vision_label()}</span>
+					<h2>{m.about_page_vision_heading()}</h2>
 				</header>
 				<div class="chapter-body">
-					{#each a.vision.body as paragraph}<p>{paragraph}</p>{/each}
+					{#each lists.aboutPageVisionBody() as paragraph}<p>{paragraph}</p>{/each}
 				</div>
 			</article>
 
 			<article class="chapter" id="ponuda">
 				<header class="chapter-head">
 					<span class="chapter-num" aria-hidden="true">03</span>
-					<span class="chapter-label">{a.offer.label}</span>
-					<h2>{a.offer.heading}</h2>
+					<span class="chapter-label">{m.about_page_offer_label()}</span>
+					<h2>{m.about_page_offer_heading()}</h2>
 				</header>
 				<div class="chapter-body">
 					<ol class="offer-list">
-						{#each a.offer.items as item, i}
+						{#each lists.aboutPageOfferItems() as item, i}
 							<li>
 								<span class="offer-icon">{@render offerIcon(i)}</span>
 								<span class="offer-text">{item}</span>
@@ -112,7 +113,7 @@
 							</li>
 						{/each}
 					</ol>
-					<p class="closing">{a.offer.closing}</p>
+					<p class="closing">{m.about_page_offer_closing()}</p>
 				</div>
 			</article>
 		</div>
@@ -126,29 +127,29 @@
 			<article class="chapter dark">
 				<header class="chapter-head">
 					<span class="chapter-num" aria-hidden="true">04</span>
-					<span class="chapter-label">{a.founder.label}</span>
-					<h2>{a.founder.name}</h2>
+					<span class="chapter-label">{m.about_page_founder_label()}</span>
+					<h2>{m.about_page_founder_name()}</h2>
 					<p class="founder-role">
-						{#each a.founder.role.split('|') as part}<span>{part.trim()}</span>{/each}
+						{#each m.about_page_founder_role().split('|') as part}<span>{part.trim()}</span>{/each}
 					</p>
 					<p class="founder-places">
-						{#each a.founder.places.split('·') as place}<span>{place.trim()}</span>{/each}
+						{#each m.about_page_founder_places().split('·') as place}<span>{place.trim()}</span>{/each}
 					</p>
 				</header>
 				<div class="chapter-body">
-					{#each a.founder.body as paragraph}<p>{paragraph}</p>{/each}
+					{#each lists.aboutPageFounderBody() as paragraph}<p>{paragraph}</p>{/each}
 				</div>
 			</article>
 
 			<figure class="quote">
-				<figcaption class="quote-label">{a.founder.quoteLabel}</figcaption>
+				<figcaption class="quote-label">{m.about_page_founder_quote_label()}</figcaption>
 				<span class="quote-mark" aria-hidden="true">“</span>
-				<blockquote>{a.founder.quote}</blockquote>
+				<blockquote>{m.about_page_founder_quote()}</blockquote>
 				<p class="quote-by">
-					<span class="quote-avatar" aria-hidden="true">{a.founder.name.split(' ').map((w) => w[0]).join('')}</span>
+					<span class="quote-avatar" aria-hidden="true">{m.about_page_founder_name().split(' ').map((w) => w[0]).join('')}</span>
 					<span>
-						<strong>{a.founder.name}</strong>
-						<small>{a.founder.quoteRole}</small>
+						<strong>{m.about_page_founder_name()}</strong>
+						<small>{m.about_page_founder_quote_role()}</small>
 					</span>
 				</p>
 			</figure>
@@ -162,13 +163,13 @@
 			<article class="chapter" id="zoe-milano">
 				<header class="chapter-head">
 					<span class="chapter-num" aria-hidden="true">05</span>
-					<span class="chapter-label">{a.zoe.label}</span>
-					<h2>{a.zoe.heading}</h2>
+					<span class="chapter-label">{m.about_page_zoe_label()}</span>
+					<h2>{m.about_page_zoe_heading()}</h2>
 				</header>
 				<div class="chapter-body">
-					{#each a.zoe.body as paragraph}<p>{paragraph}</p>{/each}
+					{#each lists.aboutPageZoeBody() as paragraph}<p>{paragraph}</p>{/each}
 					<dl class="credits">
-						{#each a.zoe.credits as credit}
+						{#each lists.aboutPageZoeCredits() as credit}
 							<div>
 								<dt>{credit.label}</dt>
 								<dd>{credit.value}</dd>
@@ -176,7 +177,7 @@
 						{/each}
 					</dl>
 					<a class="zoe-link" href="https://zoemilano.com/" target="_blank" rel="noopener">
-						<span>{a.zoe.cta}</span>
+						<span>{m.about_page_zoe_cta()}</span>
 						<span class="zoe-arrow" aria-hidden="true">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
@@ -187,12 +188,12 @@
 			<article class="chapter" id="buducnost">
 				<header class="chapter-head">
 					<span class="chapter-num" aria-hidden="true">06</span>
-					<span class="chapter-label">{a.future.label}</span>
-					<h2>{a.future.heading}</h2>
+					<span class="chapter-label">{m.about_page_future_label()}</span>
+					<h2>{m.about_page_future_heading()}</h2>
 				</header>
 				<div class="chapter-body">
-					{#each a.future.body as paragraph}<p>{paragraph}</p>{/each}
-					<p class="closing big">{a.future.closing}</p>
+					{#each lists.aboutPageFutureBody() as paragraph}<p>{paragraph}</p>{/each}
+					<p class="closing big">{m.about_page_future_closing()}</p>
 				</div>
 			</article>
 
@@ -200,18 +201,18 @@
 			<div class="cta">
 				<div class="cta-glow" aria-hidden="true"></div>
 				<div class="cta-copy">
-					<h2>{a.cta.heading}</h2>
-					<p>{a.cta.desc}</p>
+					<h2>{m.about_page_cta_heading()}</h2>
+					<p>{m.about_page_cta_desc()}</p>
 				</div>
 				<div class="cta-btns">
-					<a href="/kontakt?tip=registracija" class="btn-main">
-						<span>{i18n.t.nav.listCta}</span>
+					<a href={localizeHref('/kontakt?tip=registracija')} class="btn-main">
+						<span>{m.nav_list_cta()}</span>
 						<span class="btn-main-arrow" aria-hidden="true">
 							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
 					</a>
-					<a href="/promocija-kompanija" class="btn-ghost">{i18n.t.joinCta.promote}</a>
-					<a href="/kontakt" class="btn-ghost">{a.cta.contact}</a>
+					<a href={localizeHref('/promocija-kompanija')} class="btn-ghost">{m.join_cta_promote()}</a>
+					<a href={localizeHref('/kontakt')} class="btn-ghost">{m.about_page_cta_contact()}</a>
 				</div>
 			</div>
 		</div>
@@ -282,7 +283,7 @@
 	.page-label-dot { width: 7px; height: 7px; border-radius: 50%; background: #f06a75; box-shadow: 0 0 0 4px rgba(240,106,117,0.2); }
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.3rem, 5.4vw, 4rem);
+		font-size: clamp(2.3rem, 2.16rem + 2.7vw, 4rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -379,7 +380,7 @@
 	.chapter-num {
 		display: block;
 		font-family: var(--font-heading);
-		font-size: clamp(3.2rem, 6vw, 4.6rem);
+		font-size: clamp(3.2rem, 2.4rem + 3vw, 4.6rem);
 		font-weight: 800;
 		letter-spacing: -0.05em;
 		line-height: 0.9;
@@ -401,7 +402,7 @@
 	.chapter-label::before { content: ''; width: 18px; height: 2px; border-radius: 2px; background: var(--accent-line); }
 	.chapter-head h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+		font-size: clamp(1.7rem, 1.28rem + 1.6vw, 2.4rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -449,7 +450,7 @@
 		padding: 0;
 		border: 0;
 		font-family: var(--font-heading);
-		font-size: clamp(1.8rem, 4vw, 2.8rem) !important;
+		font-size: clamp(1.8rem, 1.6rem + 2vw, 2.8rem) !important;
 		font-weight: 800;
 		letter-spacing: -0.04em;
 		line-height: 1.15;
@@ -509,7 +510,7 @@
 		position: relative;
 		margin: 0 0 1.75rem;
 		font-family: var(--font-heading);
-		font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+		font-size: clamp(1.25rem, 0.96rem + 1.2vw, 1.7rem);
 		font-weight: 600;
 		letter-spacing: -0.02em;
 		line-height: 1.45;
@@ -590,7 +591,7 @@
 		background: radial-gradient(ellipse at center, rgba(196,42,56,0.35), transparent 65%);
 		pointer-events: none;
 	}
-	.cta h2 { font-family: var(--font-heading); font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.12; margin-bottom: 0.5rem; text-wrap: balance; }
+	.cta h2 { font-family: var(--font-heading); font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.12; margin-bottom: 0.5rem; text-wrap: balance; }
 	.cta p { font-size: 1rem; line-height: 1.6; color: rgba(250,249,246,0.78); max-width: 54ch; }
 	.cta-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 	.btn-main {
@@ -631,15 +632,15 @@
 	.btn-main:focus-visible, .btn-ghost:focus-visible { outline: 2px solid #FAF9F6; outline-offset: 3px; }
 
 	/* ─── Responsive ─── */
-	@media (min-width: 600px) {
+	@media (min-width: 37.5em) {
 		.credits { grid-template-columns: 1fr 1fr; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.hero-grid { grid-template-columns: 1.3fr 0.7fr; }
 		.chapter { grid-template-columns: 0.85fr 1.15fr; }
 		.chapter-head { position: sticky; top: calc(var(--nav-h) + 2rem); align-self: start; }
 	}
-	@media (min-width: 1100px) {
+	@media (min-width: 68.75em) {
 		.cta { flex-direction: row; align-items: center; justify-content: space-between; }
 		.cta-btns { flex-shrink: 0; }
 	}

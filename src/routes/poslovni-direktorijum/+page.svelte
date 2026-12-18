@@ -1,18 +1,19 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { domesticFirms, investors, showDirectoryCompanies } from '$lib/data';
-	import { industries as mainIndustries } from '$lib/taxonomy';
-	import type { Lang } from '$lib/i18n.svelte';
-	import { reveal } from '$lib/actions/reveal';
-	import { enquiryUrl } from '$lib/enquiry';
-	import { matches, industryOptions, locationOptions, sectors, inSector } from '$lib/search';
-	import DirectoryFilters from '$lib/components/DirectoryFilters.svelte';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { domesticFirms, investors, showDirectoryCompanies } from '#lib/data.js';
+	import { industryLabel, type IndustryId } from '#lib/taxonomy.js';
+	import { reveal } from '#lib/actions/reveal.js';
+	import { enquiryUrl } from '#lib/enquiry.js';
+	import { matches, industryOptions, locationOptions, sectors, inSector } from '#lib/search.js';
+	import DirectoryFilters from '#lib/components/DirectoryFilters.svelte';
 
 	const PAGE = 24;
 
 	// While showDirectoryCompanies is off, real listings stay hidden and these sample
 	// profile cards show how a listing looks (industry labels come from the taxonomy).
-	const previewCards = [
+	const previewCards: { industry: IndustryId; color: string }[] = [
 		{ industry: 'proizvodnja', color: '#1a3a5c' },
 		{ industry: 'prehrambena', color: '#1d5c3a' },
 		{ industry: 'it', color: '#3b2f6b' },
@@ -20,7 +21,6 @@
 		{ industry: 'poljoprivreda', color: '#4d5a1e' },
 		{ industry: 'poslovne-usluge', color: '#24406b' }
 	];
-	const industryLabel = (id: string) => mainIndustries.find((i) => i.id === id)?.label[i18n.lang as Lang] ?? '';
 
 	let search = $state('');
 	let activeTab = $state<'local' | 'investors'>('local');
@@ -32,19 +32,19 @@
 
 	const filters = $derived({ q: search, cat: industry, city: '', loc: location, sector });
 	const tabList = $derived(activeTab === 'local' ? domesticFirms : investors);
-	const localCount = $derived(domesticFirms.filter((c) => matches(c, filters, i18n.lang)).length);
-	const investorCount = $derived(investors.filter((c) => matches(c, filters, i18n.lang)).length);
-	const filtered = $derived(tabList.filter((c) => matches(c, filters, i18n.lang)));
+	const localCount = $derived(domesticFirms.filter((c) => matches(c, filters, getLocale())).length);
+	const investorCount = $derived(investors.filter((c) => matches(c, filters, getLocale())).length);
+	const filtered = $derived(tabList.filter((c) => matches(c, filters, getLocale())));
 	const shown = $derived(filtered.slice(0, limit));
 
 	// Filter options and quick sector picks come from the current tab's companies
-	const industries = $derived({ options: industryOptions(i18n.lang, tabList) });
-	const locations = $derived({ options: locationOptions(i18n.lang, tabList) });
+	const industries = $derived({ options: industryOptions(tabList) });
+	const locations = $derived({ options: locationOptions(tabList) });
 	const quick = $derived(
 		sectors
 			.map((s) => ({
 				id: s.id,
-				label: i18n.t.ecosystem.sectors[s.id],
+				label: lists.ecosystemSectors()[s.id],
 				count: tabList.filter((c) => inSector(c, s.id)).length
 			}))
 			.filter((s) => s.count > 0)
@@ -53,7 +53,7 @@
 	);
 	const chips = $derived(
 		sector
-			? [{ label: i18n.t.ecosystem.active, value: i18n.t.ecosystem.sectors[sector], onRemove: () => (sector = '') }]
+			? [{ label: m.ecosystem_active(), value: lists.ecosystemSectors()[sector], onRemove: () => (sector = '') }]
 			: []
 	);
 
@@ -77,7 +77,7 @@
 </script>
 
 <svelte:head>
-	<title>{i18n.t.network.heading} — Semberija.app</title>
+	<title>{m.network_heading()} — Semberija.app</title>
 </svelte:head>
 
 {#snippet pillarIcon(i: number)}
@@ -100,20 +100,20 @@
 	<div class="top-glow" aria-hidden="true"></div>
 	<div class="top-lines" aria-hidden="true"></div>
 	<div class="container">
-		<span class="page-label"><span class="page-label-dot"></span>{i18n.t.network.label}</span>
-		<h1>{i18n.t.network.heading}</h1>
-		<p class="page-sub">{i18n.t.network.sub}</p>
+		<span class="page-label"><span class="page-label-dot"></span>{m.network_label()}</span>
+		<h1>{m.network_heading()}</h1>
+		<p class="page-sub">{m.network_sub()}</p>
 
 		<div class="tabs" role="tablist" style="--pos:{activeTab === 'local' ? 0 : 1}">
 			<span class="tabs-pill" aria-hidden="true"></span>
 			<button type="button" role="tab" aria-selected={activeTab === 'local'} class="tab-btn" class:active={activeTab === 'local'} onclick={() => setTab('local')}>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M10 21v-3h4v3"/></svg>
-				<span class="tab-label">{i18n.t.companies.localTab}</span>
+				<span class="tab-label">{m.companies_local_tab()}</span>
 				{#if showDirectoryCompanies}<span class="tab-count">{localCount}</span>{/if}
 			</button>
 			<button type="button" role="tab" aria-selected={activeTab === 'investors'} class="tab-btn" class:active={activeTab === 'investors'} onclick={() => setTab('investors')}>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>
-				<span class="tab-label">{i18n.t.companies.investorsTab}</span>
+				<span class="tab-label">{m.companies_investors_tab()}</span>
 				{#if showDirectoryCompanies}<span class="tab-count">{investorCount}</span>{/if}
 			</button>
 		</div>
@@ -123,7 +123,7 @@
 			bind:query={search}
 			bind:industry
 			bind:location
-			placeholder={i18n.t.ui.searchNetwork}
+			placeholder={m.ui_search_network()}
 			{industries}
 			{locations}
 			{quick}
@@ -135,7 +135,7 @@
 
 		<!-- What the network does -->
 		<div class="pillars">
-			{#each i18n.t.network.items as item, i}
+			{#each lists.networkItems() as item, i}
 				<div class="pillar">
 					<span class="pillar-icon">{@render pillarIcon(i)}</span>
 					<div>
@@ -157,15 +157,15 @@
 			<div class="body-head">
 				<span class="preview-label">
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg>
-					{i18n.t.companies.examplesLabel}
+					{m.companies_examples_label()}
 				</span>
 				<div class="network-tags">
-					{#each i18n.t.ui.networkTypes as label}
+					{#each lists.uiNetworkTypes() as label}
 						<span class="network-tag"><span class="network-tag-dot" aria-hidden="true"></span>{label}</span>
 					{/each}
 				</div>
 			</div>
-			<p class="preview-note">{i18n.t.companies.previewNote}</p>
+			<p class="preview-note">{m.companies_preview_note()}</p>
 			<div class="companies-grid">
 				{#each previewCards as card (card.industry)}
 					<article class="company-card is-preview" style="--brand: {card.color}">
@@ -178,14 +178,14 @@
 								<span class="company-category">{industryLabel(card.industry)}</span>
 								<span class="company-city">
 									<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-									{i18n.t.companies.previewCity}
+									{m.companies_preview_city()}
 								</span>
 							</div>
 						</div>
-						<h3 class="company-name">{i18n.t.companies.previewName}</h3>
-						<p class="company-desc">{i18n.t.companies.previewDesc}</p>
+						<h3 class="company-name">{m.companies_preview_name()}</h3>
+						<p class="company-desc">{m.companies_preview_desc()}</p>
 						<span class="company-btn" aria-hidden="true">
-							<span>{i18n.t.companies.inquire}</span>
+							<span>{m.companies_inquire()}</span>
 							<span class="company-btn-arrow">
 								<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 							</span>
@@ -197,10 +197,10 @@
 		<div class="body-head">
 			<span class="results-count" aria-live="polite">
 				<strong>{filtered.length}</strong>
-				{activeTab === 'local' ? i18n.t.ecosystem.companies : i18n.t.companies.investorsTab}
+				{activeTab === 'local' ? m.ecosystem_companies() : m.companies_investors_tab()}
 			</span>
 			<div class="network-tags">
-				{#each i18n.t.ui.networkTypes as label}
+				{#each lists.uiNetworkTypes() as label}
 					<span class="network-tag"><span class="network-tag-dot" aria-hidden="true"></span>{label}</span>
 				{/each}
 			</div>
@@ -211,9 +211,9 @@
 				<span class="empty-icon" aria-hidden="true">
 					<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/><path d="M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg>
 				</span>
-				<p>{i18n.t.ui.noResultsShort}</p>
+				<p>{m.ui_no_results_short()}</p>
 				{#if search || industry || location || sector}
-					<button type="button" class="ghost-btn" onclick={clearAll}>{i18n.t.ecosystem.clear}</button>
+					<button type="button" class="ghost-btn" onclick={clearAll}>{m.ecosystem_clear()}</button>
 				{/if}
 			</div>
 		{:else}
@@ -224,7 +224,7 @@
 						<div class="company-top">
 							<div class="company-avatar" aria-hidden="true">{company.initials}</div>
 							<div class="company-meta">
-								<span class="company-category">{i18n.lang === 'sr' ? company.category_sr : company.category_en}</span>
+								<span class="company-category">{getLocale() === 'sr' ? company.category_sr : company.category_en}</span>
 								<span class="company-city">
 									<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
 									{company.city}
@@ -232,9 +232,9 @@
 							</div>
 						</div>
 						<h3 class="company-name">{company.name}</h3>
-						<p class="company-desc">{i18n.lang === 'sr' ? company.desc_sr : company.desc_en}</p>
+						<p class="company-desc">{getLocale() === 'sr' ? company.desc_sr : company.desc_en}</p>
 						<a href={enquiryUrl('b2b', company.name)} class="company-btn">
-							<span>{i18n.t.companies.inquire}</span>
+							<span>{m.companies_inquire()}</span>
 							<span class="company-btn-arrow" aria-hidden="true">
 								<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 							</span>
@@ -250,7 +250,7 @@
 					</span>
 					<span class="more-count">{shown.length} / {filtered.length}</span>
 					<button type="button" class="more-btn" onclick={() => (limit += PAGE)}>
-						{i18n.t.companies.showMore}
+						{m.companies_show_more()}
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
 					</button>
 				</div>
@@ -329,7 +329,7 @@
 	}
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.8rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.8rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders (g, j, y): gradient text is clipped to the line box */
@@ -494,7 +494,7 @@
 		white-space: nowrap;
 	}
 	/* Phones: the count label may wrap rather than run past the card */
-	@media (max-width: 599px) {
+	@media (max-width: 37.4375em) {
 		.results-count { white-space: normal; min-width: 0; }
 	}
 	.results-count strong {
@@ -774,28 +774,28 @@
 	.ghost-btn:hover { color: #FAF9F6; background: var(--navy); }
 
 	/* ─── Responsive ─── */
-	@media (max-width: 479px) {
+	@media (max-width: 29.9375em) {
 		.tabs { display: grid; width: 100%; }
 		.tab-btn { padding: 0.6rem 0.5rem; gap: 0.4rem; font-size: 0.8rem; }
 		.tab-btn svg { display: none; }
 		/* Very narrow: label may wrap to two lines rather than being cut */
 		.tab-label { white-space: normal; overflow: visible; text-align: center; }
 	}
-	@media (min-width: 600px) {
+	@media (min-width: 37.5em) {
 		.companies-grid { grid-template-columns: repeat(2, 1fr); }
 		.pillars { grid-template-columns: repeat(2, 1fr); }
 	}
-	@media (max-width: 479px) {
+	@media (max-width: 29.9375em) {
 		.tab-btn svg { display: none; }
 	}
-	@media (min-width: 860px) {
+	@media (min-width: 53.75em) {
 		.body-head { flex-direction: row; align-items: center; justify-content: space-between; }
 		.network-tags { justify-content: flex-end; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.companies-grid { grid-template-columns: repeat(3, 1fr); }
 	}
-	@media (min-width: 1200px) {
+	@media (min-width: 75em) {
 		.pillars { grid-template-columns: repeat(4, 1fr); }
 	}
 	@media (prefers-reduced-motion: reduce) {

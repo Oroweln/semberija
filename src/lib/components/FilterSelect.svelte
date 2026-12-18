@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import type { FilterOption } from '$lib/search';
+	import { m } from '#lib/paraglide/messages.js';
+	import type { FilterOption } from '#lib/search.js';
 
 	// Compact, searchable dropdown for the company search filters.
 	// The trigger fills the host field (the nearest element with `data-fs-anchor`), so the host
@@ -188,7 +188,7 @@
 				aria-controls={listId}
 				aria-activedescendant={visible[active] ? `${id}-opt-${active}` : undefined}
 				aria-label={label}
-				placeholder={i18n.t.bizSearch.filterSearch}
+				placeholder={m.biz_search_filter_search()}
 				autocomplete="off"
 				spellcheck="false"
 			/>
@@ -213,7 +213,7 @@
 					<svg class="fs-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
 				</li>
 			{:else}
-				<li class="fs-empty" role="presentation">{i18n.t.bizSearch.noOptions}</li>
+				<li class="fs-empty" role="presentation">{m.biz_search_no_options()}</li>
 			{/each}
 		</ul>
 	</div>
@@ -289,12 +289,12 @@
 	.fs-search input {
 		flex: 1;
 		min-width: 0;
-		height: 40px;
+		min-height: 40px;
 		border: 0;
 		outline: none;
 		background: transparent;
 		font: inherit;
-		font-size: 16px; /* no zoom-on-focus on iOS */
+		font-size: 1rem; /* no zoom-on-focus on iOS (needs >= 16px) */
 		color: var(--navy);
 	}
 	.fs-search input::placeholder { color: #8a919c; }

@@ -1,9 +1,9 @@
 // Shared company search used by the homepage search panel and /kompanije.
 // Only companies already shown on the site are searchable: the approved
 // domestic firms (visibleFirmSlugs) and all investors/partners.
-import { domesticFirms, investors, visibleFirmSlugs } from '$lib/data';
-import type { Lang } from '$lib/i18n.svelte';
-import { industries, industryById, industryOfCategory, locations, inLocation } from '$lib/taxonomy';
+import { domesticFirms, investors, visibleFirmSlugs } from '#lib/data.js';
+import { localizeHref } from '#lib/paraglide/runtime.js';
+import { industries, industryById, industryOfCategory, industryLabel, locations, locationLabel, inLocation } from '#lib/taxonomy.js';
 
 export type Company = (typeof domesticFirms)[number];
 // cat: main industry id (see taxonomy.ts), or an original category name (subcategory links)
@@ -49,7 +49,8 @@ function descOf(c: Company, lang: string) {
 // Text search covers name, industry (main and original) and description (where products and services are described).
 export function matches(c: Company, f: SearchFilters, lang: string) {
 	const q = f.q.trim().toLowerCase();
-	const main = industryOfCategory(c.category_sr)?.label[lang as Lang];
+	const ind = industryOfCategory(c.category_sr);
+	const main = ind ? industryLabel(ind.id) : '';
 	const matchText =
 		!q ||
 		c.name.toLowerCase().includes(q) ||
@@ -71,24 +72,24 @@ const allCompanies = () => [...visibleDomestic, ...investors];
 
 // Main industries in their fixed order, only those with companies in `list`.
 // `keywords` holds the original categories so the dropdown search also finds subcategories.
-export function industryOptions(lang: string, list: Company[] = allCompanies()): FilterOption[] {
+export function industryOptions(list: Company[] = allCompanies()): FilterOption[] {
 	return industries
 		.map((ind) => {
 			const members = list.filter((c) => ind.cats.includes(c.category_sr));
 			const keywords = [...new Set(members.flatMap((c) => [c.category_sr, c.category_en]))].join(' ');
-			return { value: ind.id, label: ind.label[lang as Lang], count: members.length, keywords };
+			return { value: ind.id, label: industryLabel(ind.id), count: members.length, keywords };
 		})
 		.filter((o) => o.count > 0);
 }
 
 // Locations in their fixed order, only those with companies in `list`.
-export function locationOptions(lang: string, list: Company[] = allCompanies()): FilterOption[] {
+export function locationOptions(list: Company[] = allCompanies()): FilterOption[] {
 	return locations
-		.map((loc) => ({ value: loc.id, label: loc.label[lang as Lang], count: list.filter((c) => inLocation(c.city, loc.id)).length }))
+		.map((loc) => ({ value: loc.id, label: locationLabel(loc.id), count: list.filter((c) => inLocation(c.city, loc.id)).length }))
 		.filter((o) => o.count > 0);
 }
 
-// Build the /kompanije URL for a search.
+// Build the /kompanije URL for a search, in the current language.
 export function searchUrl(f: SearchFilters) {
 	const params = new URLSearchParams();
 	if (f.q.trim()) params.set('q', f.q.trim());
@@ -96,5 +97,5 @@ export function searchUrl(f: SearchFilters) {
 	if (f.loc) params.set('loc', f.loc);
 	if (f.city) params.set('city', f.city);
 	const qs = params.toString();
-	return '/kompanije' + (qs ? '?' + qs : '');
+	return localizeHref('/kompanije' + (qs ? '?' + qs : ''));
 }

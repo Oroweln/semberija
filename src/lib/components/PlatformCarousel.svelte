@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { regionalPlatforms } from '$lib/regionalPlatforms';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { regionalPlatforms } from '#lib/regionalPlatforms.js';
 
 	// Manual carousel: arrows, dots, swipe/scroll and keyboard. No autoplay.
 	let track: HTMLUListElement;
@@ -9,7 +10,6 @@
 	let atStart = $state(true);
 	let atEnd = $state(false);
 
-	const r = $derived(i18n.t.regions);
 	const total = regionalPlatforms.length;
 
 	const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -55,9 +55,9 @@
 	<div class="pc-glow" aria-hidden="true"></div>
 
 	<div class="pc-head">
-		<span class="pc-tag">{r.label}</span>
-		<h2>{r.heading}</h2>
-		<p>{r.desc}</p>
+		<span class="pc-tag">{m.regions_label()}</span>
+		<h2>{m.regions_heading()}</h2>
+		<p>{m.regions_desc()}</p>
 	</div>
 
 	<div class="pc-viewport">
@@ -69,14 +69,14 @@
 			onscroll={update}
 			onkeydown={onKey}
 			tabindex="0"
-			aria-label={r.heading}
+			aria-label={m.regions_heading()}
 		>
 			{#each regionalPlatforms as platform, i (platform.id)}
 				<li
 					class="pc-card"
 					style="--h:{platform.hue}"
 					aria-roledescription="slide"
-					aria-label="{r.slide} {i + 1} / {total}: {platform.name}"
+					aria-label="{m.regions_slide()} {i + 1} / {total}: {platform.name}"
 				>
 					<!-- Browser-framed preview -->
 					<div class="pc-shot">
@@ -117,13 +117,13 @@
 								<span class="pc-wordmark">{platform.name}</span>
 							{/if}
 						</div>
-						<p class="pc-desc">{r.items[platform.id]}</p>
+						<p class="pc-desc">{lists.regionsItems()[platform.id]}</p>
 						<a class="pc-cta" href={platform.url} target="_blank" rel="noopener">
-							<span>{r.cta}</span>
+							<span>{m.regions_cta()}</span>
 							<span class="pc-cta-arrow" aria-hidden="true">
 								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 							</span>
-							<span class="sr-only">{platform.name} {r.newTab}</span>
+							<span class="sr-only">{platform.name} {m.regions_new_tab()}</span>
 						</a>
 					</div>
 				</li>
@@ -143,7 +143,7 @@
 						type="button"
 						class="pc-dot"
 						class:active={active === i}
-						aria-label="{r.slide} {i + 1}: {platform.name}"
+						aria-label="{m.regions_slide()} {i + 1}: {platform.name}"
 						aria-current={active === i ? 'true' : undefined}
 						onclick={() => goTo(i)}
 					></button>
@@ -151,16 +151,16 @@
 			</div>
 		</div>
 		<div class="pc-arrows">
-			<button type="button" class="pc-arrow" onclick={() => goTo(Math.max(first - 1, 0))} disabled={atStart} aria-label={r.prev}>
+			<button type="button" class="pc-arrow" onclick={() => goTo(Math.max(first - 1, 0))} disabled={atStart} aria-label={m.regions_prev()}>
 				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
 			</button>
-			<button type="button" class="pc-arrow" onclick={() => goTo(Math.min(first + 1, total - 1))} disabled={atEnd} aria-label={r.next}>
+			<button type="button" class="pc-arrow" onclick={() => goTo(Math.min(first + 1, total - 1))} disabled={atEnd} aria-label={m.regions_next()}>
 				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
 			</button>
 		</div>
 	</div>
 
-	<p class="pc-attribution"><span class="pc-attr-line"></span>{r.attribution}<span class="pc-attr-line"></span></p>
+	<p class="pc-attribution"><span class="pc-attr-line"></span>{m.regions_attribution()}<span class="pc-attr-line"></span></p>
 </div>
 
 <style>
@@ -186,7 +186,7 @@
 	}
 	.pc-head h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(2rem, 4vw, 3.2rem);
+		font-size: clamp(2rem, 1.6rem + 2vw, 3.2rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.08;
@@ -321,7 +321,7 @@
 	.pc-ph-name {
 		position: relative;
 		font-family: var(--font-heading);
-		font-size: clamp(1.5rem, 3vw, 2.2rem);
+		font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.2rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 	}
@@ -370,8 +370,9 @@
 		min-width: 0;
 		overflow-wrap: anywhere;
 		font-family: var(--font-heading);
-		/* Scales down on phones so long names (Montalcino.app) stay inside the card */
-		font-size: clamp(1.1rem, 5.2vw, 1.4rem);
+		/* Scales down on phones so long names (Montalcino.app) stay inside the card.
+		   Middle value matched to the old 5.2vw on phones (it sits at the max above ~490px). */
+		font-size: clamp(1.1rem, 0.6rem + 2.6vw, 1.4rem);
 		font-weight: 800;
 		letter-spacing: -0.025em;
 		color: var(--navy);
@@ -495,13 +496,13 @@
 		border: 0;
 	}
 
-	@media (min-width: 640px) {
+	@media (min-width: 40em) {
 		.pc-card { flex-basis: calc((100% - 1.4rem) / 2.15); }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.pc-card { flex-basis: calc((100% - 2 * 1.4rem) / 3); }
 	}
-	@media (max-width: 480px) {
+	@media (max-width: 30em) {
 		.pc-dots { display: none; }
 	}
 

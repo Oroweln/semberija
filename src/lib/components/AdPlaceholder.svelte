@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	interface Props {
 		width?: string;
@@ -31,7 +31,7 @@
 	class="ad-slot ad-{variant} tone-{tone}"
 	class:stacked
 	{style}
-	aria-label={label ?? `${i18n.t.adSlot.tag}: ${i18n.t.adSlot.cta}`}
+	aria-label={label ?? `${m.ad_slot_tag()}: ${m.ad_slot_cta()}`}
 >
 	<span class="ad-frame" aria-hidden="true">
 		<span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
@@ -40,20 +40,20 @@
 
 	<span class="ad-copy">
 		<span class="ad-meta">
-			<span class="ad-tag">{i18n.t.adSlot.tag}</span>
-			<span class="ad-badge"><span class="ad-pulse"></span>{i18n.t.adSlot.available}</span>
+			<span class="ad-tag">{m.ad_slot_tag()}</span>
+			<span class="ad-badge"><span class="ad-pulse"></span>{m.ad_slot_available()}</span>
 		</span>
-		<span class="ad-title">{i18n.t.adSlot.title}</span>
-		<span class="ad-desc">{i18n.t.adSlot.desc}</span>
+		<span class="ad-title">{m.ad_slot_title()}</span>
+		<span class="ad-desc">{m.ad_slot_desc()}</span>
 	</span>
 
 	<span class="ad-side">
 		<span class="ad-format">
-			<span class="ad-format-label">{i18n.t.adSlot.format}</span>
+			<span class="ad-format-label">{m.ad_slot_format()}</span>
 			<span class="ad-format-dims">{formats[variant].dims}</span>
 		</span>
 		<span class="ad-cta">
-			{i18n.t.adSlot.cta}
+			{m.ad_slot_cta()}
 			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
 		</span>
 	</span>
@@ -206,7 +206,7 @@
 
 	.ad-title {
 		font-family: var(--font-heading, sans-serif);
-		font-size: clamp(1.4rem, 2.6vw, 2rem);
+		font-size: clamp(1.4rem, 1.04rem + 1.3vw, 2rem);
 		font-weight: 800;
 		letter-spacing: -0.03em;
 		line-height: 1.1;
@@ -276,13 +276,13 @@
 	.stacked .ad-side { width: 100%; justify-content: space-between; }
 	.stacked .ad-format { align-items: flex-start; }
 
-	@media (max-width: 760px) {
+	@media (max-width: 47.5em) {
 		.ad-slot:not(.stacked) { flex-direction: column; align-items: flex-start; }
 		.ad-side { width: 100%; justify-content: space-between; }
 		.ad-format { align-items: flex-start; }
 	}
 	/* Phones and narrow slots: format chip above, full-width CTA below */
-	@media (max-width: 560px) {
+	@media (max-width: 35em) {
 		.ad-slot { padding-left: 1.25rem; padding-right: 1.25rem; }
 		.ad-side { flex-direction: column; align-items: stretch; width: 100%; }
 		.ad-format { align-self: flex-start; }

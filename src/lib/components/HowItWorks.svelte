@@ -1,12 +1,13 @@
 <script lang="ts">
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
 	import { onMount } from 'svelte';
-	import { i18n } from '$lib/i18n.svelte';
-	import { howSteps } from '$lib/platform';
+	import { howSteps } from '#lib/platform.js';
 
 	// Content only; the page provides the surrounding section (light or dark).
 	let { theme = 'light' }: { theme?: 'light' | 'dark' } = $props();
 
-	const h = $derived(i18n.t.howItWorks);
 
 	// Draw the timeline connector once the steps scroll into view
 	let stepsEl: HTMLElement;
@@ -28,12 +29,12 @@
 
 <div class="how" class:dark={theme === 'dark'}>
 	<div class="how-head">
-		<span class="how-tag">{h.label}</span>
-		<h2>{h.heading}</h2>
+		<span class="how-tag">{m.how_it_works_label()}</span>
+		<h2>{m.how_it_works_heading()}</h2>
 	</div>
 
 	<ol class="how-steps" class:drawn bind:this={stepsEl}>
-		{#each h.steps as step, i}
+		{#each lists.howItWorksSteps() as step, i}
 			{@const meta = howSteps[i]}
 			<li class="how-step" style="--i:{i}">
 				<div class="how-marker" aria-hidden="true">
@@ -56,12 +57,12 @@
 				<div class="how-card">
 					<span class="how-mode" class:online={meta.mode === 'online'}>
 						<span class="how-mode-dot"></span>
-						{meta.mode === 'online' ? h.online : h.manual}
+						{meta.mode === 'online' ? m.how_it_works_online() : m.how_it_works_manual()}
 					</span>
 					<h3>{step.title}</h3>
 					<p>{step.desc}</p>
 					{#if meta.href && step.link}
-						<a href={meta.href} class="how-link">
+						<a href={localizeHref(meta.href)} class="how-link">
 							<span>{step.link}</span>
 							<span class="how-link-arrow" aria-hidden="true">
 								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
@@ -78,8 +79,8 @@
 			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
 		</span>
 		<span class="how-note-text">
-			<span class="how-mode" aria-hidden="true"><span class="how-mode-dot"></span>{h.manual}</span>
-			{h.note}
+			<span class="how-mode" aria-hidden="true"><span class="how-mode-dot"></span>{m.how_it_works_manual()}</span>
+			{m.how_it_works_note()}
 		</span>
 	</p>
 
@@ -88,17 +89,17 @@
 		<div class="premium-head">
 			<span class="premium-tag">
 				<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
-				{i18n.t.premium.label}
+				{m.premium_label()}
 			</span>
-			<h3 id="premium-heading">{i18n.t.premium.heading}</h3>
-			<p>{i18n.t.premium.desc}</p>
+			<h3 id="premium-heading">{m.premium_heading()}</h3>
+			<p>{m.premium_desc()}</p>
 		</div>
 		<ul class="premium-items">
-			{#each i18n.t.premium.items as item}
+			{#each lists.premiumItems() as item}
 				<li>
 					<span class="premium-item-top">
 						<strong>{item.title}</strong>
-						<span class="premium-soon">{i18n.t.funding.soon}</span>
+						<span class="premium-soon">{m.funding_soon()}</span>
 					</span>
 					<span class="premium-item-desc">{item.desc}</span>
 				</li>
@@ -107,10 +108,10 @@
 		<div class="premium-foot">
 			<span class="premium-optional">
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-				{i18n.t.premium.optional}
+				{m.premium_optional()}
 			</span>
-			<a href="/fondovi#premium" class="premium-link">
-				{i18n.t.premium.more}
+			<a href={localizeHref('/fondovi#premium')} class="premium-link">
+				{m.premium_more()}
 				<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
 			</a>
 		</div>
@@ -146,7 +147,7 @@
 	}
 	.how-head h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(2rem, 4vw, 3.2rem);
+		font-size: clamp(2rem, 1.6rem + 2vw, 3.2rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.08;
@@ -295,7 +296,7 @@
 	.dark .how-mode.online { color: #7fd1b2; background: rgba(127,209,178,0.1); box-shadow: inset 0 0 0 1px rgba(127,209,178,0.3); }
 	.how-mode-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: currentColor; }
 	/* Phones: the badge may wrap instead of running past the narrow card */
-	@media (max-width: 599px) {
+	@media (max-width: 37.4375em) {
 		.how-mode { max-width: 100%; white-space: normal; letter-spacing: 0.06em; line-height: 1.3; }
 	}
 
@@ -374,7 +375,7 @@
 	.dark .how-head h2::after { background: linear-gradient(90deg, #e0414f, #f06a75); }
 
 	/* Desktop: horizontal timeline with nodes above the cards */
-	@media (min-width: 1100px) {
+	@media (min-width: 68.75em) {
 		.how-steps { grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
 		.how-steps::before,
 		.how-steps::after {
@@ -422,7 +423,7 @@
 	}
 	.premium-head h3 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+		font-size: clamp(1.25rem, 0.96rem + 1.2vw, 1.6rem);
 		font-weight: 800;
 		letter-spacing: -0.03em;
 		color: var(--ink);
@@ -494,12 +495,14 @@
 	.premium-link:hover { color: var(--cta); }
 	.dark .premium-link:hover { color: #f06a75; }
 	.premium-link:focus-visible { outline: 2px solid var(--cta); outline-offset: 3px; border-radius: 4px; }
-	@media (min-width: 700px) {
+	@media (min-width: 43.75em) {
 		.premium-items { grid-template-columns: repeat(3, 1fr); }
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.how-steps::after, .how-node, .how-card, .how-card::before, .how-link-arrow { transition: none; }
 		.how-step:hover .how-card, .how-step:hover .how-node, .how-link:hover .how-link-arrow { transform: none; }
+		/* The timeline connector shows fully drawn instead of growing in */
+		.how-steps::after { transform: none; }
 	}
 </style>

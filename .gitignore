@@ -1,5 +1,23 @@
-/node_modules
-/build
-/.svelte-kit
-/scripts
+# Dependencies
+node_modules/
 package-lock.json
+
+# Build outputs
+.svelte-kit/
+build/
+dist/
+
+# Paraglide generated
+src/lib/paraglide/
+project.inlang/cache/
+
+# Env files
+.env
+.env.local
+
+tmp/
+
+# Leftovers from the "skills" installer (npx skills add / npx modern-web-guidance install).
+# Don't use it: the skill lives in .claude/skills/ and is updated with npm run skill:update.
+.agents/
+skills-lock.json

@@ -3,7 +3,7 @@
 // "not sent" message with a direct email link instead of a fake success.
 import nodemailer from 'nodemailer';
 import { fail } from '@sveltejs/kit';
-import { emailConfig } from '$lib/config.server.js';
+import { emailConfig } from '#lib/config.server.js';
 
 export const FALLBACK_EMAIL = 'info@zoemilano.com';
 

@@ -1,0 +1,239 @@
+/* ==========================================================================
+   Global styles — imported once in src/routes/+layout.svelte.
+   Change the variables below to re-theme the whole site.
+   ========================================================================== */
+
+/* ---------- Self-hosted fonts ----------
+   Plus Jakarta Sans (headings) 400–800 and Inter (body) 400–700, latin + latin-ext
+   subsets (latin-ext covers č ć š ž đ). Plus Jakarta Sans has no Cyrillic, so Inter's
+   Cyrillic subset (400–800) is loaded too and listed as the heading fallback: Russian
+   headings render in Inter instead of a system font. Browsers only download the files
+   a page actually uses (unicode-range + weight).
+
+   The .woff2 files come from the @fontsource/plus-jakarta-sans and @fontsource/inter
+   packages' files/ folders, copied into static/fonts/. Self-hosting instead of Google
+   Fonts: no visitor IPs sent to Google (GDPR), no extra connections before text
+   renders, and the CSP stays font-src 'self'.
+
+   Keep font files in static/ and reference them as /fonts/…. Vite never touches
+   static/. Fonts imported from src/ or a package (e.g. @fontsource CSS) go through
+   Vite, which inlines files under 4 KB as data: URLs — and font-src 'self' blocks
+   those. src/app.html preloads the two most-used files; update it when fonts change. */
+
+/* Plus Jakarta Sans — latin-ext */
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/plus-jakarta-sans-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-display: swap; font-weight: 500; src: url('/fonts/plus-jakarta-sans-latin-ext-500-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-display: swap; font-weight: 600; src: url('/fonts/plus-jakarta-sans-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-display: swap; font-weight: 700; src: url('/fonts/plus-jakarta-sans-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-display: swap; font-weight: 800; src: url('/fonts/plus-jakarta-sans-latin-ext-800-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* Plus Jakarta Sans — latin */
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/plus-jakarta-sans-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-display: swap; font-weight: 500; src: url('/fonts/plus-jakarta-sans-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-display: swap; font-weight: 600; src: url('/fonts/plus-jakarta-sans-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-display: swap; font-weight: 700; src: url('/fonts/plus-jakarta-sans-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-display: swap; font-weight: 800; src: url('/fonts/plus-jakarta-sans-latin-800-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* Inter — latin-ext */
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/inter-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 500; src: url('/fonts/inter-latin-ext-500-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 600; src: url('/fonts/inter-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 700; src: url('/fonts/inter-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* Inter — latin */
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/inter-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 500; src: url('/fonts/inter-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 600; src: url('/fonts/inter-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 700; src: url('/fonts/inter-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* Inter — cyrillic (Russian) */
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 400; src: url('/fonts/inter-cyrillic-400-normal.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 500; src: url('/fonts/inter-cyrillic-500-normal.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 600; src: url('/fonts/inter-cyrillic-600-normal.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 700; src: url('/fonts/inter-cyrillic-700-normal.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 800; src: url('/fonts/inter-cyrillic-800-normal.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+/* ---------- Reset ---------- */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+/* ---------- Design tokens ----------
+   Light-only site: color-scheme is light here and in <meta name="color-scheme"> in app.html. */
+
+:root {
+	color-scheme: light;
+
+	/* ── Core palette — deep navy + chrome/silver, drawn from the logo ── */
+	--navy:        #080e1a;
+	--navy-mid:    #0c1526;
+	--navy-light:  #13203a;
+	--navy-deep:   #05090f;
+	--steel:       #24406b;
+	--steel-light: #3a5a8c;
+	--card-blue:       #0d3f7a;
+	--card-blue-light: #1c5aa8;
+	--silver:      #9aa4b2;
+	--silver-glow: rgba(154, 164, 178, 0.16);
+	--graphite:    #1a1f29;
+	--graphite-mid:#242a36;
+	--platinum:    #dde1e7;
+	--white:       #ffffff;
+	--soft-white:  #f7f8fa;
+	--canvas:      #FAF9F6;
+	--dark:        #0c1119;
+	--muted:       #626b78;
+	--success:     #3f8f74;
+
+	/* ── Call-to-action (filled buttons) ── */
+	--cta:         #9B111E;
+	--cta-hover:   #7F0E18;
+	--cta-text:    #FAF9F6;
+
+	/* ── Bento cards ── */
+	--radius-bento: 28px;
+	--shadow-bento: 0 28px 56px -24px rgba(15,23,42,0.28), 0 10px 20px -12px rgba(15,23,42,0.14);
+
+	/* ── Section surfaces (edit here to restyle every page) ── */
+	--surface-dark:
+		radial-gradient(120% 120% at 12% 0%, rgba(64,120,200,0.55) 0%, rgba(64,120,200,0) 55%),
+		linear-gradient(155deg, #0f4687 0%, #0b3466 55%, #082548 100%);
+	--surface-light: linear-gradient(180deg, #ffffff 0%, #f8f7f3 100%);
+	--shadow-dark-raised:
+		0 30px 60px -24px rgba(8,20,45,0.55),
+		0 12px 24px -12px rgba(8,20,45,0.35),
+		inset 0 1px 0 rgba(255,255,255,0.14),
+		inset 0 0 0 1px rgba(255,255,255,0.06);
+	--shadow-light-raised:
+		0 30px 60px -28px rgba(15,23,42,0.22),
+		0 10px 22px -14px rgba(15,23,42,0.12),
+		inset 0 1px 0 #ffffff,
+		inset 0 0 0 1px rgba(15,23,42,0.05);
+	--accent-line: linear-gradient(90deg, var(--cta), #c42a38);
+
+	/* ── Typography ── (Inter after Plus Jakarta Sans covers Cyrillic headings) */
+	--font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+	--font-sans:    'Inter', system-ui, -apple-system, sans-serif;
+	--font-serif:   'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+
+	/* ── Shape ── */
+	--radius-sm: 4px;
+	--radius:    8px;
+	--radius-lg: 12px;
+	--radius-xl: 18px;
+	--radius-2xl:24px;
+
+	/* ── Shadow ── */
+	--shadow-sm: 0 1px 4px rgba(5,9,15,0.1);
+	--shadow:    0 2px 14px rgba(5,9,15,0.12);
+	--shadow-md: 0 6px 28px rgba(5,9,15,0.14);
+	--shadow-lg: 0 10px 44px rgba(5,9,15,0.18);
+	--shadow-xl: 0 18px 68px rgba(5,9,15,0.22);
+	--glow-blue: 0 4px 24px rgba(8,14,26,0.3);
+	--glow-cyan: 0 0 18px rgba(154,164,178,0.22);
+
+	/* ── Layout ── */
+	--max-w:        1280px;
+	--nav-h:        92px;
+	--section-py:   clamp(64px, 9vw, 120px);
+	--section-px:   clamp(1.25rem, 4vw, 2rem);
+}
+
+@media (min-width: 92.5em) {
+	:root { --nav-h: 112px; }
+}
+
+/* ---------- Base ---------- */
+
+/* No font-size on html: it would block OS text scaling (<meta name="text-scale"> in app.html).
+   1rem is the visitor's own default, normally 16px. See guidelines.md in the template. */
+html {
+	@media (prefers-reduced-motion: no-preference) {
+		scroll-behavior: smooth;
+	}
+}
+
+body {
+	font-family: var(--font-sans);
+	font-size: 1rem;
+	line-height: 1.6;
+	color: var(--dark);
+	background: var(--canvas);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+/* Premium canvas: soft navy / red ambient glows behind the content */
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background:
+		radial-gradient(ellipse 55% 45% at 8% 12%, rgba(11,52,102,0.12), transparent 70%),
+		radial-gradient(ellipse 45% 40% at 95% 30%, rgba(155,17,30,0.07), transparent 70%),
+		radial-gradient(ellipse 60% 50% at 85% 95%, rgba(11,52,102,0.10), transparent 70%),
+		radial-gradient(ellipse 40% 35% at 15% 85%, rgba(200,169,106,0.10), transparent 70%);
+}
+
+/* Fine paper grain over the cream */
+body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	opacity: 0.55;
+	mix-blend-mode: multiply;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.33  0 0 0 0 0.3  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+}
+
+a {
+	color: inherit;
+}
+
+button {
+	font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, h5, h6 {
+	line-height: 1.2;
+	font-weight: 700;
+}
+
+/* Pill buttons (red main CTA + ghost) never grow wider than their container on phones;
+   long labels wrap inside the pill instead of pushing the arrow out of the card. */
+.btn-main, .btn-ghost { max-width: 100%; }
+.btn-main > span:first-child { min-width: 0; }
+.btn-main-arrow { flex-shrink: 0; }
+
+/* ---------- Scroll-reveal for bento cards (use:reveal, src/lib/actions/reveal.ts) ---------- */
+/* The slide-up only runs without reduced motion. With it, reveal.ts shows cards at once. */
+.reveal-card {
+	opacity: 0;
+	@media (prefers-reduced-motion: no-preference) {
+		transform: translateY(36px) scale(0.98);
+		transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+}
+.reveal-card.reveal-visible {
+	opacity: 1;
+	transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.reveal-card {
+		opacity: 1;
+	}
+}

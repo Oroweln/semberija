@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// Honest failure message for enquiry forms, with a direct email fallback.
 	let { error, mailto }: { error: string | null; mailto: string } = $props();
@@ -8,9 +8,9 @@
 {#if error}
 	<div class="form-error" role="alert">
 		{#if error === 'invalid'}
-			{i18n.t.formStatus.invalid}
+			{m.form_status_invalid()}
 		{:else}
-			{error === 'not-configured' ? i18n.t.formStatus.notConfigured : i18n.t.formStatus.sendFailed}
+			{error === 'not-configured' ? m.form_status_not_configured() : m.form_status_send_failed()}
 			<a href={mailto}>info@zoemilano.com</a>
 		{/if}
 	</div>

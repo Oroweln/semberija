@@ -1,31 +1,47 @@
 {
-	"name": "placeholder",
+	"name": "semberija",
 	"private": true,
-	"version": "0.0.1",
+	"version": "1.0.0",
 	"type": "module",
+	"engines": {
+		"node": ">=22.17.0"
+	},
+	"imports": {
+		"#lib": "./src/lib",
+		"#lib/*": "./src/lib/*"
+	},
 	"scripts": {
 		"dev": "vite dev",
-		"build": "vite build",
+		"build": "vite build && node scripts/stash-sourcemaps.js",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+		"i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy url cookie preferredLanguage baseLocale --silent",
+		"check": "npm run i18n:compile && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "npm run i18n:compile && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"skill:update": "rm -rf /tmp/mwg && git clone -q --depth 1 https://github.com/GoogleChrome/modern-web-guidance.git /tmp/mwg && rm -rf .claude/skills/modern-web-guidance && mkdir -p .claude/skills && cp -r /tmp/mwg/skills/modern-web-guidance .claude/skills/ && git -C /tmp/mwg log -1 --format='updated to %h (%cd)' && rm -rf /tmp/mwg"
 	},
 	"devDependencies": {
-		"@sveltejs/adapter-node": "^5.5.4",
-		"@sveltejs/kit": "^2.55.0",
-		"@sveltejs/vite-plugin-svelte": "^6.2.4",
+		"@inlang/plugin-message-format": "^4.6.2",
+		"@sveltejs/adapter-node": "^6.0.6",
+		"@sveltejs/kit": "^3.4.1",
+		"@sveltejs/vite-plugin-svelte": "^7.3.2",
 		"@types/nodemailer": "^8.0.2",
 		"@types/three": "^0.169.0",
-		"sharp": "^0.34.5",
-		"svelte": "^5.55.0",
-		"svelte-check": "^4.4.5",
-		"typescript": "^5.5.3",
-		"vite": "^7.3.1"
+		"sharp": "^0.35.5",
+		"svelte": "^5.59.2",
+		"svelte-check": "^4.7.8",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.0"
 	},
 	"dependencies": {
-		"nodemailer": "^8.0.3",
-		"svelte-i18n": "^4.0.1",
+		"@inlang/paraglide-js": "^3.2.2",
+		"nodemailer": "^10.6.1",
 		"three": "^0.169.0"
+	},
+	"allowScripts": {
+		"es5-ext@0.10.64": true,
+		"esbuild@0.19.12": true,
+		"esbuild@0.27.7": true,
+		"sharp@0.34.5": true
 	}
 }

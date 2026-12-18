@@ -1,20 +1,22 @@
 <script lang="ts">
-	import { page } from '$app/stores';
-	import { i18n } from '$lib/i18n.svelte';
-	import { investmentCategorySlugs } from '$lib/data';
-	import { reveal } from '$lib/actions/reveal';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { page } from '$app/state';
+	import { investmentCategorySlugs } from '#lib/data.js';
+	import { reveal } from '#lib/actions/reveal.js';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import FormError from '$lib/components/FormError.svelte';
+	import type { SubmitFunction } from '$app/forms';
+	import FormError from '#lib/components/FormError.svelte';
 
-	const slug = $derived($page.params.slug ?? '');
+	const slug = $derived(page.params.slug ?? '');
 	const index = $derived((investmentCategorySlugs as readonly string[]).indexOf(slug));
-	const category = $derived(index >= 0 ? i18n.t.investments.categories[index] : null);
+	const category = $derived(index >= 0 ? lists.investmentsCategories()[index] : null);
 	const total = investmentCategorySlugs.length;
 
 	// Other investment areas, for moving between detail pages
 	const others = $derived(
-		i18n.t.investments.categories
+		lists.investmentsCategories()
 			.map((cat, i) => ({ name: cat.name, slug: investmentCategorySlugs[i] }))
 			.filter((c) => c.slug !== slug)
 	);
@@ -29,7 +31,7 @@
 	// Prefill the message for this area (again when navigating to another area)
 	$effect(() => {
 		if (category && prefilledFor !== slug) {
-			message = i18n.t.investments.detailPrefill + category.name;
+			message = m.investments_detail_prefill() + category.name;
 			prefilledFor = slug;
 		}
 	});
@@ -59,12 +61,12 @@
 		name = '';
 		email = '';
 		company = '';
-		message = category ? i18n.t.investments.detailPrefill + category.name : '';
+		message = category ? m.investments_detail_prefill() + category.name : '';
 	}
 </script>
 
 <svelte:head>
-	<title>{category ? category.name : i18n.t.investments.heading} — Semberija.app</title>
+	<title>{category ? category.name : m.investments_heading()} — Semberija.app</title>
 	{#if category}
 		<meta name="description" content={category.desc} />
 	{/if}
@@ -93,11 +95,11 @@
 {/snippet}
 
 {#snippet backLink()}
-	<a href="/investicije" class="back-link">
+	<a href={localizeHref('/investicije')} class="back-link">
 		<span class="back-arrow" aria-hidden="true">
 			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
 		</span>
-		{i18n.t.investments.detailBack}
+		{m.investments_detail_back()}
 	</a>
 {/snippet}
 
@@ -110,11 +112,11 @@
 		<div class="container hero-grid">
 			<div>
 				{@render backLink()}
-				<span class="page-label"><span class="page-label-dot"></span>{i18n.t.investments.detailTag}</span>
+				<span class="page-label"><span class="page-label-dot"></span>{m.investments_detail_tag()}</span>
 				<h1>{category.name}</h1>
 				<p class="page-sub">{category.desc}</p>
 				<a href="#upit" class="btn-main">
-					<span>{i18n.t.investments.detailInquireHeading}</span>
+					<span>{m.investments_detail_inquire_heading()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
 					</span>
@@ -142,7 +144,7 @@
 		<div class="body-backdrop" aria-hidden="true"></div>
 		<div class="container detail-layout">
 			<div class="detail-info">
-				<span class="section-kicker">{i18n.t.investments.detailHighlights}</span>
+				<span class="section-kicker">{m.investments_detail_highlights()}</span>
 				<ul class="highlights">
 					{#each category.highlights as highlight, i}
 						<li class="hl">
@@ -156,10 +158,10 @@
 					{/each}
 				</ul>
 
-				<span class="section-kicker others-kicker">{i18n.t.investments.label}</span>
-				<nav class="others" aria-label={i18n.t.investments.label}>
+				<span class="section-kicker others-kicker">{m.investments_label()}</span>
+				<nav class="others" aria-label={m.investments_label()}>
 					{#each others as o (o.slug)}
-						<a href="/investicije/{o.slug}" class="other">
+						<a href={localizeHref(`/investicije/${o.slug}`)} class="other">
 							<span class="other-icon">{@render investIcon(o.slug, 16)}</span>
 							<span class="other-name">{o.name}</span>
 						</a>
@@ -176,10 +178,10 @@
 								<polyline points="22 4 12 14.01 9 11.01"/>
 							</svg>
 						</div>
-						<h3>{i18n.t.ui.contact.sent}</h3>
-						<p>{i18n.t.ui.contact.sentDesc}</p>
+						<h3>{m.ui_contact_sent()}</h3>
+						<p>{m.ui_contact_sent_desc()}</p>
 						<button class="btn-submit" onclick={resetForm}>
-							<span>{i18n.t.ui.contact.newMessage}</span>
+							<span>{m.ui_contact_new_message()}</span>
 						</button>
 					</div>
 				{:else}
@@ -189,36 +191,36 @@
 						<div class="form-head">
 							<span class="form-icon" aria-hidden="true">{@render investIcon(slug, 22)}</span>
 							<div>
-								<h2>{i18n.t.investments.detailInquireHeading}</h2>
-								<p class="form-sub">{i18n.t.investments.detailInquireSub}</p>
+								<h2>{m.investments_detail_inquire_heading()}</h2>
+								<p class="form-sub">{m.investments_detail_inquire_sub()}</p>
 							</div>
 						</div>
 
 						<div class="form-row">
 							<div class="form-group">
-								<label for="name">{i18n.t.ui.contact.fullName} *</label>
-								<input id="name" name="name" type="text" bind:value={name} required placeholder={i18n.t.ui.contact.namePlaceholder} />
+								<label for="name">{m.ui_contact_full_name()} *</label>
+								<input id="name" name="name" type="text" bind:value={name} required placeholder={m.ui_contact_name_placeholder()} />
 							</div>
 							<div class="form-group">
 								<label for="email">Email *</label>
-								<input id="email" name="email" type="email" bind:value={email} required placeholder={i18n.t.ui.contact.emailPlaceholder} />
+								<input id="email" name="email" type="email" bind:value={email} required placeholder={m.ui_contact_email_placeholder()} />
 							</div>
 						</div>
 
 						<div class="form-group">
-							<label for="company">{i18n.t.ui.contact.companyName}</label>
-							<input id="company" name="company" type="text" bind:value={company} placeholder={i18n.t.ui.contact.companyPlaceholder} />
+							<label for="company">{m.ui_contact_company_name()}</label>
+							<input id="company" name="company" type="text" bind:value={company} placeholder={m.ui_contact_company_placeholder()} />
 						</div>
 
 						<div class="form-group">
-							<label for="message">{i18n.t.ui.contact.message} *</label>
+							<label for="message">{m.ui_contact_message()} *</label>
 							<textarea id="message" name="message" bind:value={message} required rows="5"></textarea>
 						</div>
 
 						<FormError {error} {mailto} />
 
 						<button type="submit" class="btn-submit" disabled={sending}>
-							<span>{sending ? i18n.t.formStatus.sending : i18n.t.ui.contact.send}</span>
+							<span>{sending ? m.form_status_sending() : m.ui_contact_send()}</span>
 							<span class="btn-submit-arrow" aria-hidden="true">
 								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
 							</span>
@@ -226,7 +228,7 @@
 
 						<p class="privacy-note">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-							<span>{i18n.t.b2b.privacyNote} <a href="/legal/privacy">{i18n.t.legal.privacy}</a></span>
+							<span>{m.b2b_privacy_note()} <a href={localizeHref('/privacy')}>{m.legal_privacy()}</a></span>
 						</p>
 					</form>
 				{/if}
@@ -239,8 +241,8 @@
 		<div class="top-lines" aria-hidden="true"></div>
 		<div class="container">
 			{@render backLink()}
-			<span class="page-label"><span class="page-label-dot"></span>{i18n.t.investments.label}</span>
-			<h1>{i18n.t.ui.noResultsShort}</h1>
+			<span class="page-label"><span class="page-label-dot"></span>{m.investments_label()}</span>
+			<h1>{m.ui_no_results_short()}</h1>
 		</div>
 	</section>
 {/if}
@@ -336,7 +338,7 @@
 	.page-label-dot { width: 7px; height: 7px; border-radius: 50%; background: #f06a75; box-shadow: 0 0 0 4px rgba(240,106,117,0.2); }
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.4rem, 6vw, 4.4rem);
+		font-size: clamp(2.4rem, 2.4rem + 3vw, 4.4rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -382,7 +384,8 @@
 	}
 	.ring { position: absolute; border-radius: 50%; }
 	.ring.r1 { inset: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); background: radial-gradient(circle, rgba(255,255,255,0.05), transparent 70%); }
-	.ring.r2 { inset: 14%; border: 1px dashed rgba(255,255,255,0.18); animation: spin 60s linear infinite; }
+	/* One slow turn that settles, not an endless loop: motion over 5 s would need a pause button */
+	.ring.r2 { inset: 14%; border: 1px dashed rgba(255,255,255,0.18); animation: spin 5s cubic-bezier(0.2, 0.7, 0.2, 1) 1; }
 	.ring.r3 {
 		inset: 28%;
 		background: linear-gradient(160deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 100%);
@@ -553,7 +556,7 @@
 		background: linear-gradient(150deg, #c42a38, var(--cta));
 		box-shadow: 0 12px 24px -10px rgba(155,17,30,0.6), inset 0 1px 0 rgba(255,255,255,0.28);
 	}
-	.form-head h2 { font-family: var(--font-heading); font-size: clamp(1.35rem, 2.4vw, 1.7rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--navy); margin-bottom: 0.35rem; }
+	.form-head h2 { font-family: var(--font-heading); font-size: clamp(1.35rem, 0.96rem + 1.2vw, 1.7rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--navy); margin-bottom: 0.35rem; }
 	.form-sub { font-size: 0.92rem; line-height: 1.55; color: #4a525e; }
 	.form-row { display: grid; grid-template-columns: 1fr; gap: 0 1rem; }
 	.form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.1rem; }
@@ -609,13 +612,13 @@
 	.success-state .btn-submit { width: auto; justify-content: center; padding: 0.85rem 1.6rem; }
 
 	/* ─── Responsive ─── */
-	@media (max-width: 899px) {
+	@media (max-width: 56.1875em) {
 		.emblem { width: min(70%, 260px); }
 	}
-	@media (min-width: 600px) {
+	@media (min-width: 37.5em) {
 		.form-row { grid-template-columns: 1fr 1fr; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.hero-grid { grid-template-columns: 1.25fr 0.75fr; }
 		.detail-layout { grid-template-columns: 1fr 1.05fr; }
 		.form-wrap { position: sticky; top: calc(var(--nav-h) + 1.5rem); }

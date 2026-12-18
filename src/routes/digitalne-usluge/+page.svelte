@@ -1,12 +1,44 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { reveal } from '$lib/actions/reveal';
-	import { serviceSlugs } from '$lib/data';
-	import { enquiryUrl } from '$lib/enquiry';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { reveal } from '#lib/actions/reveal.js';
+	import { serviceSlugs } from '#lib/data.js';
+	import { enquiryUrl } from '#lib/enquiry.js';
 
 	const services = $derived(
-		i18n.t.services.items.map((svc, i) => ({ ...svc, slug: serviceSlugs[i] }))
+		lists.servicesItems().map((svc, i) => ({ ...svc, slug: serviceSlugs[i] }))
 	);
+
+	// Showreel: native autoplay; JS only pauses it under reduced motion (live) or on request
+	let video = $state<HTMLVideoElement>();
+	let paused = $state(true);
+	let userPaused = false;
+
+	$effect(() => {
+		if (!video) return;
+		const el = video;
+		const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const update = () => {
+			if (query.matches) el.pause();
+			else if (!userPaused) el.play().catch(() => {});
+			paused = el.paused;
+		};
+		update();
+		query.addEventListener('change', update);
+		return () => query.removeEventListener('change', update);
+	});
+
+	function toggleVideo() {
+		if (!video) return;
+		if (video.paused) {
+			userPaused = false;
+			video.play().catch(() => {});
+		} else {
+			userPaused = true;
+			video.pause();
+		}
+	}
 
 	// Cursor-following spotlight on the cards
 	function trackSpotlight(e: PointerEvent) {
@@ -18,7 +50,7 @@
 </script>
 
 <svelte:head>
-	<title>{i18n.t.nav.services} — Semberija.app</title>
+	<title>{m.nav_services()} — Semberija.app</title>
 </svelte:head>
 
 {#snippet svcIcon(i: number)}
@@ -46,27 +78,49 @@
 	<div class="top-lines" aria-hidden="true"></div>
 	<div class="container hero-grid">
 		<div>
-			<span class="page-label"><span class="page-label-dot"></span>{i18n.t.services.label}</span>
-			<h1>{i18n.t.services.heading}</h1>
-			<p class="page-sub">{i18n.t.services.sub}</p>
+			<span class="page-label"><span class="page-label-dot"></span>{m.services_label()}</span>
+			<h1>{m.services_heading()}</h1>
+			<p class="page-sub">{m.services_sub()}</p>
 			<div class="hero-btns">
 				<a href={enquiryUrl('usluge')} class="btn-main">
-					<span>{i18n.t.ui.freeConsult}</span>
+					<span>{m.ui_free_consult()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
 				</a>
-				<a href="#usluge" class="btn-ghost">{i18n.t.services.cta}</a>
+				<a href="#usluge" class="btn-ghost">{m.services_cta()}</a>
 			</div>
 		</div>
 
 		<!-- Showreel in a browser frame -->
 		<div class="reel">
 			<div class="reel-bar" aria-hidden="true"><span></span><span></span><span></span><i>semberija.app / usluge</i></div>
-			<div class="reel-screen" aria-hidden="true">
-				<video src="/usluge.webm" autoplay muted loop playsinline></video>
+			<div class="reel-screen">
+				<video
+					bind:this={video}
+					src="/usluge.webm"
+					autoplay
+					muted
+					loop
+					playsinline
+					aria-hidden="true"
+					onplay={() => (paused = false)}
+					onpause={() => (paused = true)}
+				></video>
+				<button
+					type="button"
+					class="reel-toggle"
+					onclick={toggleVideo}
+					aria-label={paused ? m.video_play() : m.video_pause()}
+				>
+					{#if paused}
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 001.5.86l12.5-7.5a1 1 0 000-1.72L8.5 3.64A1 1 0 007 4.5z"/></svg>
+					{:else}
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>
+					{/if}
+				</button>
 			</div>
-			<p class="reel-note">{i18n.t.aiVideo}</p>
+			<p class="reel-note">{m.ai_video()}</p>
 		</div>
 	</div>
 </section>
@@ -78,7 +132,7 @@
 		<div class="results-head">
 			<span class="results-count">
 				<strong>{services.length}</strong>
-				{i18n.t.services.label}
+				{m.services_label()}
 			</span>
 			<span class="results-line" aria-hidden="true"></span>
 		</div>
@@ -86,7 +140,7 @@
 		<div class="svc-grid">
 			{#each services as svc, i (svc.slug)}
 				{@const wide = i === 0 || i === services.length - 1}
-				<a href="/digitalne-usluge/{svc.slug}" class="svc-card" class:wide onpointermove={trackSpotlight}>
+				<a href={localizeHref(`/digitalne-usluge/${svc.slug}`)} class="svc-card" class:wide onpointermove={trackSpotlight}>
 					<span class="svc-spot" aria-hidden="true"></span>
 					<div class="svc-main">
 						<div class="svc-top">
@@ -101,7 +155,7 @@
 							{/each}
 						</ul>
 						<span class="svc-foot">
-							<span class="svc-go">{i18n.t.ui.learnMore}</span>
+							<span class="svc-go">{m.ui_learn_more()}</span>
 							<span class="svc-arrow" aria-hidden="true">
 								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 							</span>
@@ -149,12 +203,12 @@
 					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
 				</span>
 				<div>
-					<h2>{i18n.t.ui.transformHeading}</h2>
-					<p>{i18n.t.ui.transformDesc}</p>
+					<h2>{m.ui_transform_heading()}</h2>
+					<p>{m.ui_transform_desc()}</p>
 				</div>
 			</div>
 			<a href={enquiryUrl('usluge')} class="btn-main">
-				<span>{i18n.t.ui.freeConsult}</span>
+				<span>{m.ui_free_consult()}</span>
 				<span class="btn-main-arrow" aria-hidden="true">
 					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 				</span>
@@ -238,7 +292,7 @@
 	}
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.6rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.6rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -337,8 +391,29 @@
 		text-align: center;
 		color: rgba(255,255,255,0.55);
 	}
-	.reel-screen { aspect-ratio: 16 / 10; background: #0b1a33; }
+	.reel-screen { position: relative; aspect-ratio: 16 / 10; background: #0b1a33; }
 	.reel-screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+	.reel-toggle {
+		position: absolute;
+		right: 14px;
+		bottom: 14px;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		color: #FAF9F6;
+		background: rgba(8,14,26,0.35);
+		box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35), 0 10px 24px -10px rgba(0,0,0,0.6);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		cursor: pointer;
+		transition: background 0.3s ease, color 0.3s ease, transform 0.35s cubic-bezier(0.22,1,0.36,1);
+	}
+	.reel-toggle:hover { color: var(--cta); background: #FAF9F6; transform: scale(1.06); }
+	.reel-toggle:focus-visible { outline: 2px solid #FAF9F6; outline-offset: 3px; }
 	.reel-note {
 		margin: 0;
 		padding: 0.45rem 0.8rem;
@@ -383,7 +458,7 @@
 		white-space: nowrap;
 	}
 	/* Phones: the count label may wrap rather than run past the card */
-	@media (max-width: 599px) {
+	@media (max-width: 37.4375em) {
 		.results-count { white-space: normal; min-width: 0; }
 	}
 	.results-count strong {
@@ -477,7 +552,7 @@
 		color: var(--navy);
 		margin-bottom: 0.5rem;
 	}
-	.svc-card.wide h2 { font-size: clamp(1.45rem, 2.4vw, 1.85rem); letter-spacing: -0.03em; }
+	.svc-card.wide h2 { font-size: clamp(1.45rem, 0.96rem + 1.2vw, 1.85rem); letter-spacing: -0.03em; }
 	.svc-card p { font-size: 0.93rem; line-height: 1.6; color: #4a525e; margin-bottom: 1.1rem; }
 	.svc-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.4rem; padding: 0; }
 	.svc-tags li {
@@ -610,7 +685,7 @@
 	.svc-cta-copy > div { min-width: 0; }
 	.svc-cta-copy h2 { overflow-wrap: break-word; hyphens: auto; }
 	/* Phones: icon above the text so the heading gets the full width */
-	@media (max-width: 479px) {
+	@media (max-width: 29.9375em) {
 		.svc-cta-copy { flex-direction: column; gap: 0.9rem; }
 	}
 	.svc-cta-icon {
@@ -626,7 +701,7 @@
 	}
 	.svc-cta h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.5rem, 3vw, 2.1rem);
+		font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -636,25 +711,26 @@
 	.svc-cta .btn-main { align-self: flex-start; }
 
 	/* ─── Responsive ─── */
-	@media (min-width: 640px) {
+	@media (min-width: 40em) {
 		.svc-grid { grid-template-columns: repeat(2, 1fr); }
 		.svc-card.wide { grid-column: 1 / -1; grid-template-columns: 1.1fr 1fr; align-items: center; }
 		.svc-card.wide .svc-visual { display: flex; }
 		.svc-card.wide .svc-chart { display: block; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.svc-cta { flex-direction: row; align-items: center; justify-content: space-between; }
 		.svc-cta .btn-main { align-self: center; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.hero-grid { grid-template-columns: 1.05fr 0.95fr; }
 		.svc-grid { grid-template-columns: repeat(4, 1fr); }
 		.svc-card.wide { grid-column: span 2; }
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.reel, .btn-main, .btn-main-arrow, .svc-card, .svc-card::before, .svc-icon, .svc-arrow, .svc-browser, .svc-spot { transition: none; }
+		.reel-toggle { transition: background 0.3s ease, color 0.3s ease; }
 		.reel:hover { transform: perspective(1200px) rotateY(-8deg) rotateX(3deg); }
-		.btn-main:hover, .btn-main:hover .btn-main-arrow, .svc-card:hover, .svc-card:hover .svc-icon, .svc-card:hover .svc-arrow { transform: none; }
+		.btn-main:hover, .btn-main:hover .btn-main-arrow, .svc-card:hover, .svc-card:hover .svc-icon, .svc-card:hover .svc-arrow, .reel-toggle:hover { transform: none; }
 		.svc-card:hover .svc-browser { transform: perspective(900px) rotateY(-8deg) rotateX(4deg); }
 		.svc-card:hover .svc-chart-line { animation: none; }
 	}

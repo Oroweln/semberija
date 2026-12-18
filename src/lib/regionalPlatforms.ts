@@ -1,12 +1,12 @@
 // Other ZOE MILANO regional platforms shown in the homepage carousel.
-// Descriptions are in i18n.t.regions.items[id].
+// Descriptions are in messages regions_items_<id>_* (lists.regionsItems()).
 // region: place shown on the card (local name, not translated); hue: accent colour of the card preview.
 //
 // Approved images: drop files into src/lib/assets/platforms/ named
 //   <id>-logo.(svg|png|webp)        e.g. lombardia-logo.svg
 //   <id>-screenshot.(webp|jpg|png)  e.g. lombardia-screenshot.webp
 // They are picked up automatically; until then a styled placeholder is shown.
-const assets = import.meta.glob('$lib/assets/platforms/*.{svg,png,jpg,jpeg,webp}', {
+const assets = import.meta.glob('/src/lib/assets/platforms/*.{svg,png,jpg,jpeg,webp}', {
 	eager: true,
 	query: '?url',
 	import: 'default'

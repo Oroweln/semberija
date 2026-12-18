@@ -1,14 +1,15 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { reveal } from '$lib/actions/reveal';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { reveal } from '#lib/actions/reveal.js';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import FormError from '$lib/components/FormError.svelte';
+	import type { SubmitFunction } from '$app/forms';
+	import FormError from '#lib/components/FormError.svelte';
 
 	// Funding & Incentives: informative overview + enquiry form.
 	// No funding calls are listed here yet. If real calls are added later, each must show the
 	// official source, eligibility, deadline and the date it was last verified.
-	const f = $derived(i18n.t.funding);
 
 	let name = $state('');
 	let email = $state('');
@@ -19,7 +20,7 @@
 
 	$effect(() => {
 		if (!prefilled) {
-			message = f.prefill;
+			message = m.funding_prefill();
 			prefilled = true;
 		}
 	});
@@ -40,7 +41,7 @@
 	};
 
 	const mailto = $derived(
-		`mailto:info@zoemilano.com?subject=${encodeURIComponent('Semberija.app — ' + f.heading)}&body=${encodeURIComponent(message)}`
+		`mailto:info@zoemilano.com?subject=${encodeURIComponent('Semberija.app — ' + m.funding_heading())}&body=${encodeURIComponent(message)}`
 	);
 
 	function resetForm() {
@@ -49,13 +50,13 @@
 		name = '';
 		email = '';
 		company = '';
-		message = f.prefill;
+		message = m.funding_prefill();
 	}
 </script>
 
 <svelte:head>
-	<title>{f.heading} — Semberija.app</title>
-	<meta name="description" content={f.desc} />
+	<title>{m.funding_heading()} — Semberija.app</title>
+	<meta name="description" content={m.funding_desc()} />
 </svelte:head>
 
 {#snippet instrumentIcon(i: number)}
@@ -81,21 +82,21 @@
 		<div class="top-lines" aria-hidden="true"></div>
 		<div class="container hero-grid">
 			<div>
-				<a href="/platforma" class="back-link">
+				<a href={localizeHref('/platforma')} class="back-link">
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-					{i18n.t.nav.platformOverview}
+					{m.nav_platform_overview()}
 				</a>
-				<span class="page-label"><span class="page-label-dot"></span>{f.label}</span>
-				<h1>{f.heading}</h1>
-				<p class="page-sub">{f.desc}</p>
+				<span class="page-label"><span class="page-label-dot"></span>{m.funding_label()}</span>
+				<h1>{m.funding_heading()}</h1>
+				<p class="page-sub">{m.funding_desc()}</p>
 				<div class="hero-btns">
 					<a href="#upit" class="btn-main">
-						<span>{f.formCta}</span>
+						<span>{m.funding_form_cta()}</span>
 						<span class="btn-main-arrow" aria-hidden="true">
 							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
 						</span>
 					</a>
-					<a href="#pregled" class="btn-ghost">{f.overviewHeading}</a>
+					<a href="#pregled" class="btn-ghost">{m.funding_overview_heading()}</a>
 				</div>
 			</div>
 
@@ -103,9 +104,9 @@
 			<div class="board" aria-hidden="true">
 				<div class="board-head">
 					<span class="board-dot"></span>
-					<span class="board-title">{f.overviewHeading}</span>
+					<span class="board-title">{m.funding_overview_heading()}</span>
 				</div>
-				{#each f.instruments as ins, i}
+				{#each lists.fundingInstruments() as ins, i}
 					<div class="board-row">
 						<span class="board-icon">{@render instrumentIcon(i)}</span>
 						<span class="board-name">{ins.title}</span>
@@ -119,9 +120,9 @@
 	<section class="page-body reveal-card" use:reveal id="pregled">
 		<div class="body-backdrop" aria-hidden="true"></div>
 		<div class="container">
-			<span class="section-kicker">{f.overviewHeading}</span>
+			<span class="section-kicker">{m.funding_overview_heading()}</span>
 			<div class="ins-grid">
-				{#each f.instruments as ins, i}
+				{#each lists.fundingInstruments() as ins, i}
 					<article class="ins-card" class:voucher={i === 3}>
 						<span class="ins-head">
 							<span class="ins-icon">{@render instrumentIcon(i)}</span>
@@ -140,8 +141,8 @@
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
 					</span>
 					<div>
-						<h3>{f.statusHeading}</h3>
-						<p>{f.statusDesc}</p>
+						<h3>{m.funding_status_heading()}</h3>
+						<p>{m.funding_status_desc()}</p>
 					</div>
 				</div>
 				<div class="note warn">
@@ -149,8 +150,8 @@
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
 					</span>
 					<div>
-						<h3>{f.disclaimerHeading}</h3>
-						<p>{f.disclaimer}</p>
+						<h3>{m.funding_disclaimer_heading()}</h3>
+						<p>{m.funding_disclaimer()}</p>
 					</div>
 				</div>
 			</div>
@@ -159,10 +160,10 @@
 			<div class="premium-note" id="premium">
 				<span class="premium-tag">
 					<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
-					{f.premiumTag}
+					{m.funding_premium_tag()}
 				</span>
-				<p>{f.premiumNote}</p>
-				<span class="premium-soon">{f.soon}</span>
+				<p>{m.funding_premium_note()}</p>
+				<span class="premium-soon">{m.funding_soon()}</span>
 			</div>
 		</div>
 	</section>
@@ -173,18 +174,18 @@
 		<div class="container detail-layout">
 			<div class="zoe">
 				<span class="section-kicker">ZOE&nbsp;MILANO</span>
-				<h2>{f.zoeHeading}</h2>
-				<p>{f.zoeDesc}</p>
-				<a href="/digitalne-usluge" class="zoe-link">
+				<h2>{m.funding_zoe_heading()}</h2>
+				<p>{m.funding_zoe_desc()}</p>
+				<a href={localizeHref('/digitalne-usluge')} class="zoe-link">
 					<span class="zoe-icon" aria-hidden="true">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/><path d="M10 13l-2 2 2 2M14 13l2 2-2 2"/></svg>
 					</span>
-					<span class="zoe-title">{f.zoeCta}</span>
+					<span class="zoe-title">{m.funding_zoe_cta()}</span>
 					<span class="zoe-arrow" aria-hidden="true">
 						<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
 				</a>
-				<p class="zoe-disclaimer">{f.disclaimer}</p>
+				<p class="zoe-disclaimer">{m.funding_disclaimer()}</p>
 			</div>
 
 			<div class="form-wrap" id="upit">
@@ -193,45 +194,45 @@
 						<div class="success-icon">
 							<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
 						</div>
-						<h3>{i18n.t.ui.contact.sent}</h3>
-						<p>{i18n.t.ui.contact.sentDesc}</p>
-						<button class="btn-submit" onclick={resetForm}>{i18n.t.ui.contact.newMessage}</button>
+						<h3>{m.ui_contact_sent()}</h3>
+						<p>{m.ui_contact_sent_desc()}</p>
+						<button class="btn-submit" onclick={resetForm}>{m.ui_contact_new_message()}</button>
 					</div>
 				{:else}
 					<form use:enhance={submit} class="inquiry-form" method="POST">
-						<input type="hidden" name="topic" value={f.heading} />
+						<input type="hidden" name="topic" value={m.funding_heading()} />
 						<input type="text" name="website_hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
 						<div class="form-head">
 							<span class="form-icon" aria-hidden="true">{@render instrumentIcon(2)}</span>
 							<div>
-								<h2>{f.formHeading}</h2>
-								<p class="form-sub">{f.formSub}</p>
+								<h2>{m.funding_form_heading()}</h2>
+								<p class="form-sub">{m.funding_form_sub()}</p>
 							</div>
 						</div>
 
 						<div class="form-row">
 							<div class="form-group">
-								<label for="name">{i18n.t.ui.contact.fullName} *</label>
-								<input id="name" name="name" type="text" bind:value={name} required placeholder={i18n.t.ui.contact.namePlaceholder} />
+								<label for="name">{m.ui_contact_full_name()} *</label>
+								<input id="name" name="name" type="text" bind:value={name} required placeholder={m.ui_contact_name_placeholder()} />
 							</div>
 							<div class="form-group">
 								<label for="email">Email *</label>
-								<input id="email" name="email" type="email" bind:value={email} required placeholder={i18n.t.ui.contact.emailPlaceholder} />
+								<input id="email" name="email" type="email" bind:value={email} required placeholder={m.ui_contact_email_placeholder()} />
 							</div>
 						</div>
 						<div class="form-group">
-							<label for="company">{i18n.t.ui.contact.companyName}</label>
-							<input id="company" name="company" type="text" bind:value={company} placeholder={i18n.t.ui.contact.companyPlaceholder} />
+							<label for="company">{m.ui_contact_company_name()}</label>
+							<input id="company" name="company" type="text" bind:value={company} placeholder={m.ui_contact_company_placeholder()} />
 						</div>
 						<div class="form-group">
-							<label for="message">{i18n.t.ui.contact.message} *</label>
+							<label for="message">{m.ui_contact_message()} *</label>
 							<textarea id="message" name="message" bind:value={message} required rows="5"></textarea>
 						</div>
 
 						<FormError {error} {mailto} />
 
 						<button type="submit" class="btn-submit" disabled={sending}>
-							<span>{sending ? i18n.t.formStatus.sending : i18n.t.ui.contact.send}</span>
+							<span>{sending ? m.form_status_sending() : m.ui_contact_send()}</span>
 							<span class="btn-submit-arrow" aria-hidden="true">
 								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
 							</span>
@@ -239,7 +240,7 @@
 
 						<p class="privacy-note">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-							<span>{i18n.t.b2b.privacyNote} <a href="/legal/privacy">{i18n.t.legal.privacy}</a></span>
+							<span>{m.b2b_privacy_note()} <a href={localizeHref('/privacy')}>{m.legal_privacy()}</a></span>
 						</p>
 					</form>
 				{/if}
@@ -331,7 +332,7 @@
 	.page-label-dot { width: 7px; height: 7px; border-radius: 50%; background: #f06a75; box-shadow: 0 0 0 4px rgba(240,106,117,0.2); }
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.8rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.8rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -560,7 +561,7 @@
 	.detail-layout { display: grid; grid-template-columns: 1fr; gap: clamp(2rem, 5vw, 3.5rem); align-items: start; }
 	.zoe h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.6rem, 3vw, 2.2rem);
+		font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -609,7 +610,7 @@
 		background: linear-gradient(150deg, #c42a38, var(--cta));
 		box-shadow: 0 12px 24px -10px rgba(155,17,30,0.6), inset 0 1px 0 rgba(255,255,255,0.28);
 	}
-	.form-head h2 { font-family: var(--font-heading); font-size: clamp(1.35rem, 2.4vw, 1.7rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--navy); margin-bottom: 0.35rem; }
+	.form-head h2 { font-family: var(--font-heading); font-size: clamp(1.35rem, 0.96rem + 1.2vw, 1.7rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: var(--navy); margin-bottom: 0.35rem; }
 	.form-sub { font-size: 0.92rem; line-height: 1.55; color: #4a525e; }
 	.form-row { display: grid; grid-template-columns: 1fr; gap: 0 1rem; }
 	.form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.1rem; }
@@ -664,21 +665,25 @@
 	.success-state .btn-submit { width: auto; justify-content: center; padding: 0.85rem 1.6rem; }
 
 	/* ─── Responsive ─── */
-	@media (min-width: 600px) {
+	@media (min-width: 37.5em) {
 		.ins-grid { grid-template-columns: repeat(2, 1fr); }
 		.form-row { grid-template-columns: 1fr 1fr; }
 		.notes { grid-template-columns: 1fr 1fr; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.hero-grid { grid-template-columns: 1.15fr 0.85fr; }
 		.detail-layout { grid-template-columns: 1fr 1.05fr; }
 		.form-wrap { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
 	}
-	@media (min-width: 1100px) {
+	@media (min-width: 68.75em) {
 		.ins-grid { grid-template-columns: repeat(5, 1fr); }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.btn-main, .btn-main-arrow, .ins-card, .btn-submit, .zoe-arrow { transition: none; }
+		/* Movement off; colour, shadow and opacity fades stay */
+		.btn-main, .btn-main-arrow { transition: none; }
+		.ins-card { transition: box-shadow 0.45s ease; }
+		.btn-submit { transition: opacity 0.3s ease; }
+		.zoe-arrow { transition: background 0.3s ease, color 0.3s ease; }
 		.btn-main:hover, .btn-main:hover .btn-main-arrow, .ins-card:hover, .btn-submit:hover:not(:disabled), .zoe-link:hover .zoe-arrow { transform: none; }
 	}
 </style>

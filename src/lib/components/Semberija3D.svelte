@@ -1,19 +1,33 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// 3D scene: the Semberija map (static/semberijamap.glb) stands upright in silver,
 	// and the coat of arms (static/semberijagrb.glb) spins while orbiting it on a visible ring.
-	// three.js is loaded lazily; nothing renders for reduced motion, no WebGL or load errors.
+	// three.js is loaded lazily. It runs only while visible, and stands still (one rendered frame)
+	// with reduced motion or after the visitor presses pause (WCAG 2.2.2: it moves indefinitely).
 	let { label = 'Semberija' }: { label?: string } = $props();
 
 	let host: HTMLDivElement;
 	let canvas: HTMLCanvasElement;
 	let ready = $state(false);
+	let userPaused = $state(false);
+	let reduceMotion = $state(false);
+	// Set once the scene has loaded; starts or stops the animation loop.
+	let setRunning: (run: boolean) => void = () => {};
+
+	$effect(() => {
+		setRunning(ready && !userPaused && !reduceMotion);
+	});
 
 	onMount(() => {
 		let disposed = false;
 		let cleanup = () => {};
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		// Kept as a listener: the scene stops or resumes if the setting changes while the page is open
+		const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const onMotionChange = () => (reduceMotion = motionQuery.matches);
+		onMotionChange();
+		motionQuery.addEventListener('change', onMotionChange);
 
 		(async () => {
 			const THREE = await import('three');
@@ -104,6 +118,7 @@
 			const EXT_X = R + 0.55;
 			const EXT_Y = 1.45;
 			const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+			let raf = 0; // animation frame id; 0 while the scene stands still
 			function resize() {
 				const w = host.clientWidth;
 				const h = host.clientHeight;
@@ -114,13 +129,12 @@
 				camera.position.set(0, d * 0.083, d);
 				camera.lookAt(0, 0, 0);
 				camera.updateProjectionMatrix();
-				if (reduceMotion) renderer.render(scene, camera);
+				if (!raf) renderer.render(scene, camera);
 			}
 			resize();
 			const ro = new ResizeObserver(resize);
 			ro.observe(host);
 
-			let raf = 0;
 			let visible = true;
 			let t = 0;
 			const clock = new THREE.Clock();
@@ -144,11 +158,22 @@
 			});
 			io.observe(host);
 
-			if (reduceMotion) { grbHolder.position.set(R * 0.7, 0, R * 0.7); render(); }
-			else tick();
+			// Still pose until the loop starts: the crest beside the map, not hidden behind it
+			grbHolder.position.set(R * 0.7, 0, R * 0.7);
+			render();
+			setRunning = (run) => {
+				if (run && !raf) {
+					clock.getDelta();
+					tick();
+				} else if (!run && raf) {
+					cancelAnimationFrame(raf);
+					raf = 0;
+				}
+			};
 			ready = true;
 
 			cleanup = () => {
+				setRunning = () => {};
 				cancelAnimationFrame(raf);
 				pmrem.dispose();
 				io.disconnect();
@@ -159,16 +184,34 @@
 
 		return () => {
 			disposed = true;
+			motionQuery.removeEventListener('change', onMotionChange);
 			cleanup();
 		};
 	});
 </script>
 
-<div class="scene" bind:this={host} role="img" aria-label={label}>
-	<canvas bind:this={canvas} class:ready></canvas>
+<div class="wrap">
+	<div class="scene" bind:this={host} role="img" aria-label={label}>
+		<canvas bind:this={canvas} class:ready></canvas>
+	</div>
+	{#if ready && !reduceMotion}
+		<button
+			type="button"
+			class="pause"
+			aria-label={userPaused ? m.animation_play() : m.animation_pause()}
+			onclick={() => (userPaused = !userPaused)}
+		>
+			{#if userPaused}
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+			{:else}
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>
+			{/if}
+		</button>
+	{/if}
 </div>
 
 <style>
+	.wrap { position: relative; }
 	.scene {
 		position: relative;
 		width: 100%;
@@ -191,4 +234,23 @@
 		transition: opacity 0.6s ease;
 	}
 	canvas.ready { opacity: 1; }
+
+	.pause {
+		position: absolute;
+		right: 0.75rem;
+		bottom: 0.75rem;
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		border: 0;
+		border-radius: 50%;
+		color: var(--navy);
+		background: rgba(255,255,255,0.85);
+		box-shadow: inset 0 0 0 1px rgba(15,23,42,0.12), 0 6px 16px -8px rgba(15,23,42,0.35);
+		cursor: pointer;
+		transition: background-color 0.2s ease;
+	}
+	.pause:hover { background: #ffffff; }
+	.pause:focus-visible { outline: 2px solid var(--cta); outline-offset: 2px; }
 </style>

@@ -1,5 +1,7 @@
 // Enquiry types for the contact form. The type is chosen in the form or preset
-// with /kontakt?tip=<id>&firma=<company name>. Labels live in i18n.t.enquiry.
+// with /kontakt?tip=<id>&firma=<company name>. Labels live in messages/*.json (enquiry_*).
+import { localizeHref } from '#lib/paraglide/runtime.js';
+
 export const enquiryTypes = ['registracija', 'preuzimanje', 'b2b', 'oglasavanje', 'medjunarodna', 'usluge', 'ostalo'] as const;
 export type EnquiryType = (typeof enquiryTypes)[number];
 
@@ -23,9 +25,9 @@ export function isEnquiryType(v: string | null): v is EnquiryType {
 	return !!v && (enquiryTypes as readonly string[]).includes(v);
 }
 
-// Link to the contact form with a preset enquiry type (and optional company).
+// Link to the contact form with a preset enquiry type (and optional company), in the current language.
 export function enquiryUrl(type: EnquiryType, company?: string) {
 	const params = new URLSearchParams({ tip: type });
 	if (company) params.set('firma', company);
-	return '/kontakt?' + params.toString();
+	return localizeHref('/kontakt?' + params.toString());
 }

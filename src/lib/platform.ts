@@ -1,5 +1,5 @@
 // Platform modules: link targets and availability, in the same order as
-// i18n.t.platform.modules (titles, descriptions and CTA labels live there).
+// messages platform_modules_<n>_* (titles, descriptions and CTA labels live there).
 // status: 'dev' = in development, 'soon' = coming soon, undefined = available.
 export type ModuleStatus = 'dev' | 'soon' | undefined;
 
@@ -20,7 +20,7 @@ export const platformModules: { id: ModuleId; href: string; status?: ModuleStatu
 	{ id: 'app', href: '/kontakt?tip=ostalo', status: 'dev' } // 09 Mobile App (early access request)
 ];
 
-// "How it works" steps, in the same order as i18n.t.howItWorks.steps.
+// "How it works" steps, in the same order as messages how_it_works_steps_<n>_*.
 // mode: 'online' = self-service on the site today; 'manual' = handled by the team via an enquiry.
 export const howSteps: { href?: string; mode: 'online' | 'manual' }[] = [
 	{ href: '/kontakt?tip=registracija', mode: 'manual' }, // 01 Register (no self-service sign-up yet)

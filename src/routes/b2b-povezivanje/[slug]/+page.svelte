@@ -1,20 +1,22 @@
 <script lang="ts">
-	import { page } from '$app/stores';
-	import { i18n } from '$lib/i18n.svelte';
-	import { b2bItemSlugs } from '$lib/data';
-	import { reveal } from '$lib/actions/reveal';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { page } from '$app/state';
+	import { b2bItemSlugs } from '#lib/data.js';
+	import { reveal } from '#lib/actions/reveal.js';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import FormError from '$lib/components/FormError.svelte';
-	import Semberija3D from '$lib/components/Semberija3D.svelte';
+	import type { SubmitFunction } from '$app/forms';
+	import FormError from '#lib/components/FormError.svelte';
+	import Semberija3D from '#lib/components/Semberija3D.svelte';
 
-	const index = $derived((b2bItemSlugs as readonly string[]).indexOf($page.params.slug ?? ''));
+	const index = $derived((b2bItemSlugs as readonly string[]).indexOf(page.params.slug ?? ''));
 	// The diaspora page shows the 3D Semberija scene in the hero instead of the number badge
-	const withScene = $derived($page.params.slug === 'medjunarodna-saradnja');
-	const item = $derived(index >= 0 ? i18n.t.b2b.items[index] : null);
+	const withScene = $derived(page.params.slug === 'medjunarodna-saradnja');
+	const item = $derived(index >= 0 ? lists.b2bItems()[index] : null);
 	// The other services, for the "more services" list
 	const others = $derived(
-		i18n.t.b2b.items
+		lists.b2bItems()
 			.map((it, i) => ({ ...it, i, slug: b2bItemSlugs[i] }))
 			.filter((it) => it.i !== index)
 	);
@@ -28,7 +30,7 @@
 
 	$effect(() => {
 		if (item && !prefilled) {
-			message = i18n.t.b2b.detailPrefill + item.title;
+			message = m.b2b_detail_prefill() + item.title;
 			prefilled = true;
 		}
 	});
@@ -77,12 +79,12 @@
 		name = '';
 		email = '';
 		company = '';
-		message = item ? i18n.t.b2b.detailPrefill + item.title : '';
+		message = item ? m.b2b_detail_prefill() + item.title : '';
 	}
 </script>
 
 <svelte:head>
-	<title>{item ? item.title : i18n.t.b2b.heading} — Semberija.app</title>
+	<title>{item ? item.title : m.b2b_heading()} — Semberija.app</title>
 	{#if item}
 		<meta name="description" content={item.desc} />
 	{/if}
@@ -113,15 +115,15 @@
 		<span class="top-watermark" class:left={withScene} aria-hidden="true">{@render b2bIcon(index, 420)}</span>
 		<div class="container hero-grid" class:with-scene={withScene}>
 			<div>
-				<a href="/b2b-povezivanje" class="back-link">
+				<a href={localizeHref('/b2b-povezivanje')} class="back-link">
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-					{i18n.t.b2b.detailBack}
+					{m.b2b_detail_back()}
 				</a>
-				<span class="page-label"><span class="page-label-dot"></span>{i18n.t.b2b.detailTag}</span>
+				<span class="page-label"><span class="page-label-dot"></span>{m.b2b_detail_tag()}</span>
 				<h1>{item.title}</h1>
 				<p class="page-sub">{item.desc}</p>
 				<a href="#upit" class="btn-main">
-					<span>{i18n.t.b2b.detailInquireHeading}</span>
+					<span>{m.b2b_detail_inquire_heading()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
 					</span>
@@ -146,7 +148,7 @@
 				<div class="hero-badge" aria-hidden="true">
 					<span class="hero-badge-icon">{@render b2bIcon(index, 34)}</span>
 					<span class="hero-badge-num">{String(index + 1).padStart(2, '0')}<em>/ {String(b2bItemSlugs.length).padStart(2, '0')}</em></span>
-					<span class="hero-badge-label">{i18n.t.b2b.label}</span>
+					<span class="hero-badge-label">{m.b2b_label()}</span>
 				</div>
 			{/if}
 		</div>
@@ -155,9 +157,9 @@
 	<!-- ─── PROCESS ─── -->
 	<section class="process reveal-card" use:reveal>
 		<div class="container">
-			<span class="section-kicker">{i18n.t.b2b.processHeading}</span>
+			<span class="section-kicker">{m.b2b_process_heading()}</span>
 			<ol class="proc-steps">
-				{#each i18n.t.b2b.process as step, si}
+				{#each lists.b2bProcess() as step, si}
 					<li class="proc-step" style="--s:{si}">
 						<span class="proc-node" aria-hidden="true">
 							{#if si === 0}
@@ -184,7 +186,7 @@
 		<div class="body-backdrop" aria-hidden="true"></div>
 		<div class="container detail-layout">
 			<div class="detail-info">
-				<span class="section-kicker">{i18n.t.b2b.detailHighlights}</span>
+				<span class="section-kicker">{m.b2b_detail_highlights()}</span>
 				<ol class="highlights-list">
 					{#each item.highlights as highlight, hi}
 						<li>
@@ -197,10 +199,10 @@
 					{/each}
 				</ol>
 
-				<span class="section-kicker">{i18n.t.b2b.label}</span>
-				<nav class="others" aria-label={i18n.t.b2b.label}>
+				<span class="section-kicker">{m.b2b_label()}</span>
+				<nav class="others" aria-label={m.b2b_label()}>
 					{#each others as o (o.slug)}
-						<a href="/b2b-povezivanje/{o.slug}" class="other">
+						<a href={localizeHref(`/b2b-povezivanje/${o.slug}`)} class="other">
 							<span class="other-icon">{@render b2bIcon(o.i, 18)}</span>
 							<span class="other-title">{o.title}</span>
 							<span class="other-arrow" aria-hidden="true">
@@ -220,10 +222,10 @@
 								<polyline points="22 4 12 14.01 9 11.01"/>
 							</svg>
 						</div>
-						<h3>{i18n.t.ui.contact.sent}</h3>
-						<p>{i18n.t.ui.contact.sentDesc}</p>
+						<h3>{m.ui_contact_sent()}</h3>
+						<p>{m.ui_contact_sent_desc()}</p>
 						<button class="btn-submit" onclick={resetForm}>
-							{i18n.t.ui.contact.newMessage}
+							{m.ui_contact_new_message()}
 						</button>
 					</div>
 				{:else}
@@ -235,36 +237,36 @@
 								<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
 							</span>
 							<div>
-								<h2>{i18n.t.b2b.detailInquireHeading}</h2>
-								<p class="form-sub">{i18n.t.b2b.detailInquireSub}</p>
+								<h2>{m.b2b_detail_inquire_heading()}</h2>
+								<p class="form-sub">{m.b2b_detail_inquire_sub()}</p>
 							</div>
 						</div>
 
 						<div class="form-row">
 							<div class="form-group">
-								<label for="name">{i18n.t.ui.contact.fullName} *</label>
-								<input id="name" name="name" type="text" bind:value={name} required placeholder={i18n.t.ui.contact.namePlaceholder} />
+								<label for="name">{m.ui_contact_full_name()} *</label>
+								<input id="name" name="name" type="text" bind:value={name} required placeholder={m.ui_contact_name_placeholder()} />
 							</div>
 							<div class="form-group">
 								<label for="email">Email *</label>
-								<input id="email" name="email" type="email" bind:value={email} required placeholder={i18n.t.ui.contact.emailPlaceholder} />
+								<input id="email" name="email" type="email" bind:value={email} required placeholder={m.ui_contact_email_placeholder()} />
 							</div>
 						</div>
 
 						<div class="form-group">
-							<label for="company">{i18n.t.ui.contact.companyName}</label>
-							<input id="company" name="company" type="text" bind:value={company} placeholder={i18n.t.ui.contact.companyPlaceholder} />
+							<label for="company">{m.ui_contact_company_name()}</label>
+							<input id="company" name="company" type="text" bind:value={company} placeholder={m.ui_contact_company_placeholder()} />
 						</div>
 
 						<div class="form-group">
-							<label for="message">{i18n.t.ui.contact.message} *</label>
+							<label for="message">{m.ui_contact_message()} *</label>
 							<textarea id="message" name="message" bind:value={message} required rows="5"></textarea>
 						</div>
 
 						<FormError {error} {mailto} />
 
 						<button type="submit" class="btn-submit" disabled={sending}>
-							<span>{sending ? i18n.t.formStatus.sending : i18n.t.ui.contact.send}</span>
+							<span>{sending ? m.form_status_sending() : m.ui_contact_send()}</span>
 							<span class="btn-submit-arrow" aria-hidden="true">
 								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
 							</span>
@@ -272,7 +274,7 @@
 
 						<p class="privacy-note">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-							<span>{i18n.t.b2b.privacyNote} <a href="/legal/privacy">{i18n.t.legal.privacy}</a></span>
+							<span>{m.b2b_privacy_note()} <a href={localizeHref('/privacy')}>{m.legal_privacy()}</a></span>
 						</p>
 					</form>
 				{/if}
@@ -280,7 +282,7 @@
 		</div>
 	</section>
 	<a href="#upit" class="fab" class:show={showFab} aria-hidden={!showFab} tabindex={showFab ? 0 : -1}>
-		<span>{i18n.t.b2b.detailInquireHeading}</span>
+		<span>{m.b2b_detail_inquire_heading()}</span>
 		<span class="fab-arrow" aria-hidden="true">
 			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
 		</span>
@@ -289,11 +291,11 @@
 	<section class="page-top reveal-card" use:reveal>
 		<div class="top-glow" aria-hidden="true"></div>
 		<div class="container">
-			<span class="page-label"><span class="page-label-dot"></span>{i18n.t.b2b.label}</span>
-			<h1>{i18n.t.ui.noResultsShort}</h1>
-			<a href="/b2b-povezivanje" class="back-link">
+			<span class="page-label"><span class="page-label-dot"></span>{m.b2b_label()}</span>
+			<h1>{m.ui_no_results_short()}</h1>
+			<a href={localizeHref('/b2b-povezivanje')} class="back-link">
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-				{i18n.t.b2b.detailBack}
+				{m.b2b_detail_back()}
 			</a>
 		</div>
 	</section>
@@ -415,7 +417,7 @@
 	}
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.8rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.8rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -522,7 +524,7 @@
 		max-width: 520px;
 		margin: 0 auto;
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		/* Extend into the section's right padding so the crest has room at the edge */
 		.hero-scene { max-width: none; width: calc(100% + var(--section-px)); }
 	}
@@ -835,7 +837,7 @@
 	}
 	.form-head h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+		font-size: clamp(1.35rem, 0.96rem + 1.2vw, 1.7rem);
 		font-weight: 800;
 		letter-spacing: -0.03em;
 		line-height: 1.15;
@@ -989,10 +991,10 @@
 	.success-state .btn-submit { width: auto; justify-content: center; padding: 0.85rem 1.6rem; }
 
 	/* ─── Responsive ─── */
-	@media (min-width: 600px) {
+	@media (min-width: 37.5em) {
 		.form-row { grid-template-columns: 1fr 1fr; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.proc-steps { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
 		.proc-steps::before,
 		.proc-steps::after {
@@ -1021,8 +1023,13 @@
 		.form-wrap { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.proc-steps::after, .proc-node, .fab { transition: none; }
-		.btn-main, .btn-main-arrow, .btn-submit, .btn-submit-arrow, .highlights-list li, .other-arrow, .back-link svg { transition: none; }
+		/* Movement off; colour, shadow and opacity fades stay */
+		.proc-steps::after { transition: none; }
+		.fab { transition: opacity 0.3s ease; }
+		.btn-main, .btn-main-arrow, .btn-submit-arrow, .back-link svg { transition: none; }
+		.btn-submit { transition: opacity 0.3s ease; }
+		.highlights-list li { transition: box-shadow 0.4s ease; }
+		.other-arrow { transition: background 0.3s ease, color 0.3s ease; }
 		.btn-main:hover, .btn-main:hover .btn-main-arrow, .btn-submit:hover:not(:disabled), .btn-submit:hover:not(:disabled) .btn-submit-arrow,
 		.highlights-list li:hover, .other:hover .other-arrow, .back-link:hover svg { transform: none; }
 	}

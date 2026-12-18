@@ -1,16 +1,18 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { reveal } from '$lib/actions/reveal';
-	import { investmentCategorySlugs } from '$lib/data';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { reveal } from '#lib/actions/reveal.js';
+	import { investmentCategorySlugs } from '#lib/data.js';
 
 	const categories = $derived(
-		i18n.t.investments.categories.map((cat, i) => ({ ...cat, slug: investmentCategorySlugs[i] }))
+		lists.investmentsCategories().map((cat, i) => ({ ...cat, slug: investmentCategorySlugs[i] }))
 	);
 	let hovered = $state(-1);
 </script>
 
 <svelte:head>
-	<title>{i18n.t.investments.heading} — Semberija.app</title>
+	<title>{m.investments_heading()} — Semberija.app</title>
 </svelte:head>
 
 {#snippet investIcon(slug: string, size: number)}
@@ -42,17 +44,17 @@
 	<div class="top-lines" aria-hidden="true"></div>
 	<div class="container hero-grid">
 		<div>
-			<span class="page-label"><span class="page-label-dot"></span>{i18n.t.investments.label}</span>
-			<h1>{i18n.t.investments.heading}</h1>
-			<p class="page-sub">{i18n.t.investments.sub}</p>
+			<span class="page-label"><span class="page-label-dot"></span>{m.investments_label()}</span>
+			<h1>{m.investments_heading()}</h1>
+			<p class="page-sub">{m.investments_sub()}</p>
 			<div class="hero-btns">
 				<a href="#oblasti" class="btn-main">
-					<span>{i18n.t.investments.cta}</span>
+					<span>{m.investments_cta()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
 					</span>
 				</a>
-				<a href="/kontakt" class="btn-ghost">{i18n.t.ui.contactUs}</a>
+				<a href={localizeHref('/kontakt')} class="btn-ghost">{m.ui_contact_us()}</a>
 			</div>
 		</div>
 
@@ -60,13 +62,13 @@
 		<div class="board">
 			<div class="board-head" aria-hidden="true">
 				<span class="board-dot"></span>
-				<span class="board-title">{i18n.t.investments.detailTag}</span>
+				<span class="board-title">{m.investments_detail_tag()}</span>
 				<span class="board-count">{String(categories.length).padStart(2, '0')}</span>
 			</div>
 			<div class="board-grid">
 				{#each categories as cat, i (cat.slug)}
 					<a
-						href="/investicije/{cat.slug}"
+						href={localizeHref(`/investicije/${cat.slug}`)}
 						class="board-tile"
 						class:active={hovered === i}
 						onmouseenter={() => (hovered = i)}
@@ -90,7 +92,7 @@
 		<div class="results-head">
 			<span class="results-count">
 				<strong>{categories.length}</strong>
-				{i18n.t.investments.label}
+				{m.investments_label()}
 			</span>
 			<span class="results-line" aria-hidden="true"></span>
 		</div>
@@ -98,7 +100,7 @@
 		<div class="cards-grid">
 			{#each categories as cat, i (cat.slug)}
 				<a
-					href="/investicije/{cat.slug}"
+					href={localizeHref(`/investicije/${cat.slug}`)}
 					class="inv-card"
 					class:featured={i === 0}
 					class:linked={hovered === i}
@@ -123,7 +125,7 @@
 						{/each}
 					</ul>
 					<span class="inv-foot">
-						<span class="inv-go">{i18n.t.ui.learnMore}</span>
+						<span class="inv-go">{m.ui_learn_more()}</span>
 						<span class="inv-arrow" aria-hidden="true">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
@@ -140,13 +142,13 @@
 					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
 				</span>
 				<div>
-					<h2>{i18n.t.ui.investSoon}</h2>
-					<p>{i18n.t.ui.investSoonDesc}</p>
+					<h2>{m.ui_invest_soon()}</h2>
+					<p>{m.ui_invest_soon_desc()}</p>
 				</div>
 			</div>
 			<div class="soon-btns">
-				<a href="/kontakt" class="btn-main">
-					<span>{i18n.t.ui.contactUs}</span>
+				<a href={localizeHref('/kontakt')} class="btn-main">
+					<span>{m.ui_contact_us()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
@@ -231,7 +233,7 @@
 	}
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.8rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.8rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -422,7 +424,7 @@
 		white-space: nowrap;
 	}
 	/* Phones: the count label may wrap rather than run past the card */
-	@media (max-width: 599px) {
+	@media (max-width: 37.4375em) {
 		.results-count { white-space: normal; min-width: 0; }
 	}
 	.results-count strong {
@@ -599,7 +601,7 @@
 	.inv-card.featured:hover .inv-icon, .inv-card.featured.linked .inv-icon { background: linear-gradient(150deg, #c42a38 0%, var(--cta) 100%); }
 	.inv-card.featured .inv-num { color: rgba(250,249,246,0.5); }
 	.inv-card.featured:hover .inv-num { color: #f06a75; }
-	.inv-card.featured h2 { color: #FAF9F6; font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.03em; }
+	.inv-card.featured h2 { color: #FAF9F6; font-size: clamp(1.5rem, 1.04rem + 1.3vw, 2rem); letter-spacing: -0.03em; }
 	.inv-card.featured .inv-desc { color: rgba(250,249,246,0.8); font-size: 1rem; max-width: 56ch; }
 	.inv-card.featured .inv-highlights li { color: #FAF9F6; }
 	.inv-card.featured .inv-check { color: #7fd1b2; background: rgba(127,209,178,0.14); }
@@ -646,7 +648,7 @@
 	}
 	.soon-box h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.5rem, 3vw, 2.1rem);
+		font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -655,20 +657,20 @@
 	.soon-box p { font-size: 1rem; line-height: 1.6; color: rgba(250,249,246,0.78); max-width: 60ch; }
 
 	/* ─── Responsive ─── */
-	@media (min-width: 640px) {
+	@media (min-width: 40em) {
 		.cards-grid { grid-template-columns: repeat(2, 1fr); }
 		.inv-card.featured { grid-column: 1 / -1; }
 		.board-grid { grid-template-columns: repeat(2, 1fr); }
 	}
-	@media (min-width: 640px) and (max-width: 1023px) {
+	@media (min-width: 40em) and (max-width: 63.9375em) {
 		/* 1 wide + 7 cards: let the last one span so the grid ends evenly */
 		.inv-card:last-child { grid-column: 1 / -1; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.soon-box { flex-direction: row; align-items: center; justify-content: space-between; }
 		.soon-btns { flex-shrink: 0; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.hero-grid { grid-template-columns: 1.1fr 0.9fr; }
 		.cards-grid { grid-template-columns: repeat(3, 1fr); }
 		.inv-card.featured { grid-column: span 2; }
@@ -676,6 +678,7 @@
 	@media (prefers-reduced-motion: reduce) {
 		.inv-card, .inv-card::before, .inv-icon, .inv-arrow, .inv-watermark, .board-tile, .btn-main, .btn-main-arrow { transition: none; }
 		.inv-card:hover, .inv-card.linked, .inv-card:hover .inv-icon, .inv-card.linked .inv-icon, .inv-card:hover .inv-arrow,
-		.inv-card:hover .inv-watermark, .board-tile.active, .btn-main:hover, .btn-main:hover .btn-main-arrow { transform: none; }
+		.inv-card:hover .inv-watermark, .board-tile.active, .btn-main:hover, .btn-main:hover .btn-main-arrow,
+		.soon-btns .btn-main:hover .btn-main-arrow { transform: none; }
 	}
 </style>

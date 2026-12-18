@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import type { FilterOption } from '$lib/search';
-	import FilterSelect from '$lib/components/FilterSelect.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import type { FilterOption } from '#lib/search.js';
+	import FilterSelect from '#lib/components/FilterSelect.svelte';
 
 	// Directory search panel in the /kompanije style, for dark hero sections:
 	// one white bar split into segments (text search + optional industry/location selects),
@@ -14,7 +15,7 @@
 		query = $bindable(''),
 		industry = $bindable(''),
 		location = $bindable(''),
-		placeholder = i18n.t.ui.searchPlaceholder,
+		placeholder = m.ui_search_placeholder(),
 		industries,
 		locations,
 		quick = [],
@@ -50,7 +51,7 @@
 			<span class="fb-tile" aria-hidden="true">
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
 			</span>
-			<FilterSelect label={i18n.t.bizSearch.industry} allLabel={i18n.t.bizSearch.allIndustries} options={industries.options} bind:value={industry} />
+			<FilterSelect label={m.biz_search_industry()} allLabel={m.biz_search_all_industries()} options={industries.options} bind:value={industry} />
 			<svg class="fb-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
 		</div>
 	{/if}
@@ -60,7 +61,7 @@
 			<span class="fb-tile" aria-hidden="true">
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
 			</span>
-			<FilterSelect label={i18n.t.bizSearch.location} allLabel={i18n.t.bizSearch.allLocations} options={locations.options} bind:value={location} />
+			<FilterSelect label={m.biz_search_location()} allLabel={m.biz_search_all_locations()} options={locations.options} bind:value={location} />
 			<svg class="fb-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
 		</div>
 	{/if}
@@ -68,10 +69,10 @@
 
 {#if !anyFilter && quick.length}
 	<div class="quick">
-		<span class="quick-label">{i18n.t.bizSearch.popular}</span>
+		<span class="quick-label">{m.biz_search_popular()}</span>
 		{#each quick as q (q.id)}
 			{#if q.href}
-				<a href={q.href} class="quick-chip">{q.label}<span class="quick-count">{q.count}</span></a>
+				<a href={localizeHref(q.href)} class="quick-chip">{q.label}<span class="quick-count">{q.count}</span></a>
 			{:else}
 				<button type="button" class="quick-chip" onclick={() => onQuick?.(q.id)}>{q.label}<span class="quick-count">{q.count}</span></button>
 			{/if}
@@ -84,14 +85,14 @@
 		{#each chips as chip (chip.value)}
 			<span class="af-chip">
 				{chip.label}: <strong>{chip.value}</strong>
-				<button type="button" onclick={chip.onRemove} aria-label={i18n.t.ecosystem.clear}>
+				<button type="button" onclick={chip.onRemove} aria-label={m.ecosystem_clear()}>
 					<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
 				</button>
 			</span>
 		{/each}
 		<button type="button" class="af-clear" onclick={onClear}>
 			<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-			{i18n.t.ecosystem.clear}
+			{m.ecosystem_clear()}
 		</button>
 	</div>
 {/if}
@@ -251,7 +252,7 @@
 	.af-clear:hover { background: rgba(255,255,255,0.1); color: #FAF9F6; }
 	.af-chip button:focus-visible, .af-clear:focus-visible { outline: 2px solid #FAF9F6; outline-offset: 2px; }
 
-	@media (min-width: 860px) {
+	@media (min-width: 53.75em) {
 		/* Search gets the widest segment; works with any number of selects */
 		.filter-bar { grid-template-columns: minmax(0, 1.6fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; }
 		.fb-field + .fb-field::before {
@@ -265,7 +266,7 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.quick-chip { transition: none; }
+		.quick-chip, .fb-chevron { transition: none; }
 		.quick-chip:hover { transform: none; }
 	}
 </style>

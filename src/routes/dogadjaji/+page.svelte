@@ -1,18 +1,19 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { reveal } from '$lib/actions/reveal';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { reveal } from '#lib/actions/reveal.js';
 
 	// No events are published yet: the page shows the event formats the section will cover
 	// and an honest "coming soon" state (no invented dates or events).
-	const e = $derived(i18n.t.events);
 
 	// Illustrative calendar: 35 abstract day cells, a few marked (no real dates).
 	const marked: Record<number, 'red' | 'blue'> = { 9: 'red', 16: 'blue', 23: 'red', 26: 'blue' };
 </script>
 
 <svelte:head>
-	<title>{e.heading} — Semberija.app</title>
-	<meta name="description" content={e.sub} />
+	<title>{m.events_heading()} — Semberija.app</title>
+	<meta name="description" content={m.events_sub()} />
 </svelte:head>
 
 {#snippet typeIcon(i: number)}
@@ -40,12 +41,12 @@
 		<div class="top-lines" aria-hidden="true"></div>
 		<div class="container hero-grid">
 			<div>
-				<span class="page-label"><span class="page-label-dot"></span>{e.label}</span>
-				<h1>{e.heading}</h1>
-				<p class="page-sub">{e.sub}</p>
+				<span class="page-label"><span class="page-label-dot"></span>{m.events_label()}</span>
+				<h1>{m.events_heading()}</h1>
+				<p class="page-sub">{m.events_sub()}</p>
 				<span class="soon-pill">
 					<span class="soon-dot" aria-hidden="true"></span>
-					{i18n.t.ui.eventsSoon}
+					{m.ui_events_soon()}
 				</span>
 			</div>
 
@@ -54,7 +55,7 @@
 				<div class="cal">
 					<div class="cal-top">
 						<span class="cal-brand">Semberija<em>.app</em></span>
-						<span class="cal-tag">{e.label}</span>
+						<span class="cal-tag">{m.events_label()}</span>
 					</div>
 					<div class="cal-week">
 						{#each Array(7) as _, k}<span class="cal-wd" class:weekend={k > 4}></span>{/each}
@@ -104,10 +105,10 @@
 					</span>
 				</div>
 				<div class="soon-copy">
-					<h2>{i18n.t.ui.eventsSoon}</h2>
-					<p>{i18n.t.ui.eventsSoonDesc}</p>
-					<a href="/kontakt" class="btn-main">
-						<span>{i18n.t.ui.contactUs}</span>
+					<h2>{m.ui_events_soon()}</h2>
+					<p>{m.ui_events_soon_desc()}</p>
+					<a href={localizeHref('/kontakt')} class="btn-main">
+						<span>{m.ui_contact_us()}</span>
 						<span class="btn-main-arrow" aria-hidden="true">
 							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
@@ -116,9 +117,9 @@
 			</div>
 
 			<!-- Event formats the section will cover -->
-			<span class="section-kicker">{e.typesLabel}</span>
+			<span class="section-kicker">{m.events_types_label()}</span>
 			<ul class="types">
-				{#each e.types as type, i}
+				{#each lists.eventsTypes() as type, i}
 					<li class="type">
 						<span class="type-icon">{@render typeIcon(i)}</span>
 						<span class="type-name">{type}</span>
@@ -193,7 +194,7 @@
 	.page-label-dot { width: 7px; height: 7px; border-radius: 50%; background: #f06a75; box-shadow: 0 0 0 4px rgba(240,106,117,0.2); }
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.8rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.8rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -364,7 +365,7 @@
 	}
 	.soon-copy h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.6rem, 3vw, 2.3rem);
+		font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.3rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -448,19 +449,21 @@
 	.type-num { font-family: var(--font-heading); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; color: rgba(11,52,102,0.3); }
 
 	/* ─── Responsive ─── */
-	@media (max-width: 420px) {
+	@media (max-width: 26.25em) {
 		.types { grid-template-columns: 1fr; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.soon { grid-template-columns: 0.9fr 1.1fr; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.hero-grid { grid-template-columns: 1.1fr 0.9fr; }
 		.types { grid-template-columns: repeat(3, 1fr); }
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.soon-dot { animation: none; }
-		.btn-main, .btn-main-arrow, .type, .type::before, .type-icon { transition: none; }
+		/* Movement off; colour and shadow fades stay */
+		.btn-main, .btn-main-arrow, .type::before { transition: none; }
+		.type { transition: box-shadow 0.35s; }
 		.btn-main:hover, .btn-main:hover .btn-main-arrow, .type:hover { transform: none; }
 	}
 </style>

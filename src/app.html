@@ -1,14 +1,20 @@
 <!doctype html>
-<html lang="sr-Latn">
+<html lang="%paraglide.lang%">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="theme-color" content="#343A40" />
 		<meta property="og:site_name" content="Semberija.app" />
 		<meta property="og:type" content="website" />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-		<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+		<!-- Light-only site. Declared here so the browser paints the right background before the CSS loads. -->
+		<meta name="color-scheme" content="light" />
+		<!-- Follow the OS text-size accessibility setting (Chrome/Edge 146+, ignored elsewhere).
+		     Requires that CSS never sets font-size on :root or html. -->
+		<meta name="text-scale" content="scale" />
+		<!-- Start downloading the main fonts right away instead of after the CSS has loaded,
+		     so text doesn't flash in a fallback font. crossorigin is required for fonts. -->
+		<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/plus-jakarta-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

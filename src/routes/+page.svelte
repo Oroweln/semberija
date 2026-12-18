@@ -1,18 +1,20 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { domesticFirms as companies, visibleFirmSlugs } from '$lib/data';
+	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { domesticFirms as companies, visibleFirmSlugs } from '#lib/data.js';
 	import { onMount } from 'svelte';
-	import { reveal } from '$lib/actions/reveal';
-	import AdPlaceholder from '$lib/components/AdPlaceholder.svelte';
-	import { investmentCategorySlugs, b2bItemSlugs, serviceSlugs } from '$lib/data';
-	import { industryOptions, locationOptions, sectors, sectorCount, visibleDomestic } from '$lib/search';
-	import { investors } from '$lib/data';
-	import { platformModules } from '$lib/platform';
-	import HowItWorks from '$lib/components/HowItWorks.svelte';
-	import PlatformCarousel from '$lib/components/PlatformCarousel.svelte';
-	import ListingStatus from '$lib/components/ListingStatus.svelte';
-	import { enquiryUrl } from '$lib/enquiry';
-	import FilterSelect from '$lib/components/FilterSelect.svelte';
+	import { reveal } from '#lib/actions/reveal.js';
+	import AdPlaceholder from '#lib/components/AdPlaceholder.svelte';
+	import { investmentCategorySlugs, b2bItemSlugs, serviceSlugs } from '#lib/data.js';
+	import { industryOptions, locationOptions, sectors, sectorCount, visibleDomestic } from '#lib/search.js';
+	import { investors } from '#lib/data.js';
+	import { platformModules } from '#lib/platform.js';
+	import HowItWorks from '#lib/components/HowItWorks.svelte';
+	import PlatformCarousel from '#lib/components/PlatformCarousel.svelte';
+	import ListingStatus from '#lib/components/ListingStatus.svelte';
+	import { enquiryUrl } from '#lib/enquiry.js';
+	import FilterSelect from '#lib/components/FilterSelect.svelte';
 
 	// Business ecosystem: only sectors with visible companies in the directory
 	const ecoSectors = sectors
@@ -21,13 +23,13 @@
 	const ecoMax = Math.max(1, ...ecoSectors.map((s) => s.count));
 
 	// Options for the business search panel: main industries and locations that have companies
-	const searchIndustries = $derived(industryOptions(i18n.lang));
-	const searchLocations = $derived(locationOptions(i18n.lang));
+	const searchIndustries = $derived(industryOptions());
+	const searchLocations = $derived(locationOptions());
 	let searchCat = $state('');
 	let searchLoc = $state('');
 
 	const investCats = $derived(
-		i18n.t.investments.categories.map((cat, i) => ({ ...cat, slug: investmentCategorySlugs[i] }))
+		lists.investmentsCategories().map((cat, i) => ({ ...cat, slug: investmentCategorySlugs[i] }))
 	);
 
 	// Investment explorer: selected tab; hovering selects only on devices with a real pointer
@@ -51,7 +53,7 @@
 	}
 
 	const b2bItems = $derived(
-		i18n.t.b2b.items.map((item, i) => ({ ...item, slug: b2bItemSlugs[i] }))
+		lists.b2bItems().map((item, i) => ({ ...item, slug: b2bItemSlugs[i] }))
 	);
 
 	// B2B network visual: nodes evenly spaced on a circle around the hub (percent coords)
@@ -61,14 +63,63 @@
 	});
 	let activeB2b = $state(0);
 	let b2bHover = $state(false);
-	// Cycle through the services until the visitor hovers or focuses a row
-	onMount(() => {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+	// Cycle through the services until the visitor hovers or focuses a row.
+	// Off with reduced motion (reacts when the setting changes); the button pauses or resumes it.
+	let b2bRunning = $state(true);
+	let b2bUserPaused = false;
+	$effect(() => {
+		const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const sync = () => {
+			b2bRunning = !motion.matches && !b2bUserPaused;
+		};
+		sync();
+		motion.addEventListener('change', sync);
+		return () => motion.removeEventListener('change', sync);
+	});
+	$effect(() => {
+		if (!b2bRunning) return;
 		const id = setInterval(() => {
 			if (!b2bHover && !document.hidden) activeB2b = (activeB2b + 1) % b2bNodes.length;
 		}, 3200);
 		return () => clearInterval(id);
 	});
+	function toggleB2b() {
+		b2bUserPaused = b2bRunning;
+		b2bRunning = !b2bRunning;
+	}
+
+	// Hero video: native autoplay; JS only pauses/resumes on top of it.
+	// Paused with reduced motion (reacts when the setting changes); the button pauses or plays it.
+	let heroVideo = $state<HTMLVideoElement>();
+	let heroPaused = $state<boolean>();
+	let heroUserPaused = false;
+	$effect(() => {
+		if (!heroVideo) return;
+		const el = heroVideo;
+		const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const sync = () => {
+			if (motion.matches) el.pause();
+			else if (!heroUserPaused) el.play().catch(() => {});
+		};
+		sync();
+		motion.addEventListener('change', sync);
+		return () => motion.removeEventListener('change', sync);
+	});
+	function toggleHeroVideo() {
+		if (!heroVideo) return;
+		if (heroVideo.paused) {
+			heroUserPaused = false;
+			heroVideo.play().catch(() => {});
+		} else {
+			heroUserPaused = true;
+			heroVideo.pause();
+		}
+	}
+
+	function scrollBelowHero() {
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		document.getElementById('below-hero')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+	}
 
 	const visibleCompanies = $derived(companies.filter(c => visibleFirmSlugs.includes(c.slug)));
 
@@ -135,17 +186,28 @@
 </script>
 
 <svelte:head>
-	<title>{i18n.t.seo.homeTitle}</title>
-	<meta name="description" content={i18n.t.seo.homeDesc} />
-	<meta property="og:title" content={i18n.t.seo.homeTitle} />
-	<meta property="og:description" content={i18n.t.seo.homeDesc} />
+	<title>{m.seo_home_title()}</title>
+	<meta name="description" content={m.seo_home_desc()} />
+	<meta property="og:title" content={m.seo_home_title()} />
+	<meta property="og:description" content={m.seo_home_desc()} />
 </svelte:head>
 
 <div class="home-wrap">
 
 	<!-- ─── HERO BENTO ─── -->
 	<section class="bento hero-bento reveal-card" use:reveal>
-		<video class="hero-video" src="/hero-video.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+		<video
+			class="hero-video"
+			class:paused={heroPaused}
+			bind:this={heroVideo}
+			bind:paused={heroPaused}
+			src="/hero-video.mp4"
+			autoplay
+			muted
+			loop
+			playsinline
+			aria-hidden="true"
+		></video>
 		<div class="hero-overlay"></div>
 		<div class="hero-vignette"></div>
 		<div class="hero-grain"></div>
@@ -156,29 +218,39 @@
 		<span class="hero-corner bl" aria-hidden="true"></span>
 		<span class="hero-corner br" aria-hidden="true"></span>
 		<span class="hero-coords" aria-hidden="true">44.76° N · 19.21° E</span>
-		<span class="ai-note">{i18n.t.aiVideo}</span>
+		<span class="ai-note">{m.ai_video()}</span>
 
 		<div class="hero-content">
-			<span class="hero-tag"><span class="hero-tag-dot"></span>{i18n.t.hero.tag}</span>
-			<h1 class="hero-headline">{i18n.t.hero.headline}</h1>
-			<p class="hero-subheading">{i18n.t.hero.subheading}</p>
-			<p class="hero-sub">{i18n.t.hero.sub}</p>
+			<span class="hero-tag"><span class="hero-tag-dot"></span>{m.hero_tag()}</span>
+			<h1 class="hero-headline">{m.hero_headline()}</h1>
+			<p class="hero-subheading">{m.hero_subheading()}</p>
+			<p class="hero-sub">{m.hero_sub()}</p>
 			<div class="hero-btns">
 				<a href="#platforma" class="btn-primary hero-primary">
-					{i18n.t.hero.ctaPlatform}
+					{m.hero_cta_platform()}
 					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
 				</a>
-				<a href="/kompanije" class="btn-ghost">{i18n.t.hero.ctaCompanies}</a>
-				<a href="/kontakt?tip=registracija" class="btn-ghost">{i18n.t.nav.listCta}</a>
+				<a href={localizeHref('/kompanije')} class="btn-ghost">{m.hero_cta_companies()}</a>
+				<a href={localizeHref('/kontakt?tip=registracija')} class="btn-ghost">{m.nav_list_cta()}</a>
 			</div>
 		</div>
 
-		<button
-			class="hero-scroll"
-			onclick={() => document.getElementById('below-hero')?.scrollIntoView({ behavior: 'smooth' })}
-		>
-			<span class="hero-scroll-label">{i18n.t.ui.explore}</span>
+		<button class="hero-scroll" onclick={scrollBelowHero}>
+			<span class="hero-scroll-label">{m.ui_explore()}</span>
 			<span class="hero-scroll-line"></span>
+		</button>
+
+		<button
+			type="button"
+			class="hero-toggle"
+			onclick={toggleHeroVideo}
+			aria-label={heroPaused ? m.video_play() : m.video_pause()}
+		>
+			{#if heroPaused}
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 001.5.86l12.5-7.5a1 1 0 000-1.72L8.5 3.64A1 1 0 007 4.5z"/></svg>
+			{:else}
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>
+			{/if}
 		</button>
 	</section>
 
@@ -186,9 +258,9 @@
 	<section class="bento search-bento reveal-card" use:reveal aria-labelledby="biz-search-title">
 		<div class="search-glow" aria-hidden="true"></div>
 		<div class="search-inner">
-			<span class="search-eyebrow"><span class="search-eyebrow-dot"></span>{i18n.t.nav.search}</span>
-			<h2 id="biz-search-title" class="search-title">{i18n.t.bizSearch.heading}</h2>
-			<p class="search-desc">{i18n.t.bizSearch.desc}</p>
+			<span class="search-eyebrow"><span class="search-eyebrow-dot"></span>{m.nav_search()}</span>
+			<h2 id="biz-search-title" class="search-title">{m.biz_search_heading()}</h2>
+			<p class="search-desc">{m.biz_search_desc()}</p>
 
 			<form class="biz-search" action="/kompanije" method="get" role="search">
 				<div class="bs-field bs-query">
@@ -198,8 +270,8 @@
 					<input
 						name="q"
 						type="search"
-						placeholder={i18n.t.bizSearch.placeholder}
-						aria-label={i18n.t.bizSearch.placeholder}
+						placeholder={m.biz_search_placeholder()}
+						aria-label={m.biz_search_placeholder()}
 						autocomplete="off"
 					/>
 				</div>
@@ -207,30 +279,30 @@
 					<span class="bs-tile" aria-hidden="true">
 						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
 					</span>
-					<FilterSelect id="bs-cat" name="cat" label={i18n.t.bizSearch.industry} allLabel={i18n.t.bizSearch.allIndustries} options={searchIndustries} bind:value={searchCat} />
+					<FilterSelect id="bs-cat" name="cat" label={m.biz_search_industry()} allLabel={m.biz_search_all_industries()} options={searchIndustries} bind:value={searchCat} />
 					<svg class="bs-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
 				</div>
 				<div class="bs-field bs-select" data-fs-anchor>
 					<span class="bs-tile" aria-hidden="true">
 						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
 					</span>
-					<FilterSelect id="bs-loc" name="loc" label={i18n.t.bizSearch.location} allLabel={i18n.t.bizSearch.allLocations} options={searchLocations} bind:value={searchLoc} />
+					<FilterSelect id="bs-loc" name="loc" label={m.biz_search_location()} allLabel={m.biz_search_all_locations()} options={searchLocations} bind:value={searchLoc} />
 					<svg class="bs-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
 				</div>
 				<button type="submit" class="btn-primary bs-submit">
 					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
 						<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
 					</svg>
-					{i18n.t.bizSearch.cta}
+					{m.biz_search_cta()}
 				</button>
 			</form>
 
 			<!-- Quick links: sectors that actually have companies, largest first -->
 			<div class="bs-chips">
-				<span class="bs-chips-label">{i18n.t.bizSearch.popular}</span>
+				<span class="bs-chips-label">{m.biz_search_popular()}</span>
 				{#each [...ecoSectors].sort((a, b) => b.count - a.count).slice(0, 5) as sector (sector.id)}
-					<a href="/kompanije?sector={sector.id}" class="bs-chip">
-						{i18n.t.ecosystem.sectors[sector.id]}
+					<a href={localizeHref(`/kompanije?sector=${sector.id}`)} class="bs-chip">
+						{lists.ecosystemSectors()[sector.id]}
 						<span class="bs-chip-count">{sector.count}</span>
 					</a>
 				{/each}
@@ -240,7 +312,7 @@
 
 	<!-- ─── STATS ─── -->
 	<div class="stats-bento" id="below-hero" bind:this={statsSection}>
-		{#each i18n.t.stats as stat, i}
+		{#each lists.stats() as stat, i}
 			<div class="stat-tile reveal-card" use:reveal={{ delay: i * 90 }}>
 				<span class="stat-sheen" aria-hidden="true"></span>
 				<div class="stat-top">
@@ -284,12 +356,12 @@
 		<div class="why-backdrop" aria-hidden="true"></div>
 		<div class="container">
 			<div class="section-header">
-				<span class="section-tag">{i18n.t.why.label}</span>
-				<h2>{i18n.t.why.heading}</h2>
-				<p class="section-sub">{i18n.t.why.sub}</p>
+				<span class="section-tag">{m.why_label()}</span>
+				<h2>{m.why_heading()}</h2>
+				<p class="section-sub">{m.why_sub()}</p>
 			</div>
 			<div class="why-grid">
-				{#each i18n.t.why.items as item, i}
+				{#each lists.whyItems() as item, i}
 					<article class="why-card" class:why-featured={i === 0}>
 						{#if i === 0}
 							<!-- Radar / map motif: rings around a pinned point -->
@@ -336,15 +408,15 @@
 		<div class="plat-lines" aria-hidden="true"></div>
 		<div class="container">
 			<div class="section-header section-header-light">
-				<span class="section-tag-light">{i18n.t.platform.label}</span>
-				<h2>{#each i18n.t.platform.heading.split(/(?<=\.)\s+/) as line, li}{#if li}<br />{/if}{line}{/each}</h2>
-				<p class="section-sub-light">{i18n.t.platform.desc}</p>
+				<span class="section-tag-light">{m.platform_label()}</span>
+				<h2>{#each m.platform_heading().split(/(?<=\.)\s+/) as line, li}{#if li}<br />{/if}{line}{/each}</h2>
+				<p class="section-sub-light">{m.platform_desc()}</p>
 			</div>
 			<div class="plat-grid">
-				{#each i18n.t.platform.modules as mod, i}
+				{#each lists.platformModules() as mod, i}
 					{@const meta = platformModules[i]}
 					<a
-						href={meta.href}
+						href={localizeHref(meta.href)}
 						class="plat-card"
 						class:plat-card-dev={meta.status}
 						onpointermove={trackSpotlight}
@@ -377,7 +449,7 @@
 							{#if meta.status}
 								<span class="plat-status">
 									<span class="plat-status-dot"></span>
-									{meta.status === 'dev' ? i18n.t.platform.statusDev : i18n.t.platform.statusSoon}
+									{meta.status === 'dev' ? m.platform_status_dev() : m.platform_status_soon()}
 								</span>
 							{:else}
 								<span class="plat-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
@@ -395,7 +467,7 @@
 				{/each}
 			</div>
 			<div class="section-cta">
-				<a href="/platforma" class="btn-primary">{i18n.t.platform.more}</a>
+				<a href={localizeHref('/platforma')} class="btn-primary">{m.platform_more()}</a>
 			</div>
 		</div>
 	</section>
@@ -426,24 +498,24 @@
 		<div class="eco-backdrop" aria-hidden="true"></div>
 		<div class="container">
 			<div class="section-header">
-				<span class="section-tag">{i18n.t.ecosystem.label}</span>
-				<h2>{i18n.t.ecosystem.heading}</h2>
-				<p class="section-sub">{i18n.t.ecosystem.desc}</p>
+				<span class="section-tag">{m.ecosystem_label()}</span>
+				<h2>{m.ecosystem_heading()}</h2>
+				<p class="section-sub">{m.ecosystem_desc()}</p>
 			</div>
 			<div class="eco-grid">
 				{#each ecoSectors as sector, i (sector.id)}
-					<a href="/kompanije?sector={sector.id}" class="eco-card">
+					<a href={localizeHref(`/kompanije?sector=${sector.id}`)} class="eco-card">
 						<span class="eco-watermark" aria-hidden="true">{@render sectorIcon(sector.id, 150, 1)}</span>
 						<span class="eco-top">
 							<span class="eco-icon" aria-hidden="true">{@render sectorIcon(sector.id, 24, 1.8)}</span>
 							<span class="eco-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
 						</span>
 
-						<span class="eco-name">{i18n.t.ecosystem.sectors[sector.id]}</span>
+						<span class="eco-name">{lists.ecosystemSectors()[sector.id]}</span>
 
 						<span class="eco-stat">
 							<span class="eco-count">{sector.count}</span>
-							<span class="eco-count-label">{i18n.t.ecosystem.companies}</span>
+							<span class="eco-count-label">{m.ecosystem_companies()}</span>
 						</span>
 						<!-- Relative size of the sector vs. the largest one -->
 						<span class="eco-bar" aria-hidden="true">
@@ -451,7 +523,7 @@
 						</span>
 
 						<span class="eco-meta">
-							<span class="eco-go">{i18n.t.ecosystem.explore}</span>
+							<span class="eco-go">{m.ecosystem_explore()}</span>
 							<span class="eco-arrow" aria-hidden="true">
 								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 							</span>
@@ -467,14 +539,14 @@
 		<div class="companies-backdrop" aria-hidden="true"></div>
 		<div class="container">
 			<div class="section-header">
-				<span class="section-tag">{i18n.t.companies.label}</span>
-				<h2>{i18n.t.companies.heading}</h2>
-				<p class="section-sub">{i18n.t.companies.sub}</p>
+				<span class="section-tag">{m.companies_label()}</span>
+				<h2>{m.companies_heading()}</h2>
+				<p class="section-sub">{m.companies_sub()}</p>
 			</div>
 			<!-- These cards show how profiles look; they are not confirmed registered members -->
 			<p class="companies-examples">
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg>
-				{i18n.t.companies.examplesLabel}
+				{m.companies_examples_label()}
 			</p>
 			<div class="companies-grid">
 				{#each visibleCompanies as company}
@@ -488,15 +560,15 @@
 						</div>
 						<div class="company-body">
 							<div class="company-avatar" aria-hidden="true">{company.initials}</div>
-							<span class="company-category">{i18n.lang === 'sr' ? company.category_sr : company.category_en}</span>
+							<span class="company-category">{getLocale() === 'sr' ? company.category_sr : company.category_en}</span>
 							<h3 class="company-name">{company.name}</h3>
 							<span class="company-city">
 								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
 								{company.city}
 							</span>
-							<p class="company-desc">{i18n.lang === 'sr' ? company.desc_sr : company.desc_en}</p>
+							<p class="company-desc">{getLocale() === 'sr' ? company.desc_sr : company.desc_en}</p>
 							<a href={enquiryUrl('b2b', company.name)} class="company-btn">
-								<span>{i18n.t.companies.inquire}</span>
+								<span>{m.companies_inquire()}</span>
 								<span class="company-btn-arrow" aria-hidden="true">
 									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 								</span>
@@ -507,7 +579,7 @@
 				{/each}
 			</div>
 			<div class="section-cta">
-				<a href="/kompanije" class="btn-outline">{i18n.t.companies.viewAll}</a>
+				<a href={localizeHref('/kompanije')} class="btn-outline">{m.companies_view_all()}</a>
 			</div>
 		</div>
 	</section>
@@ -546,13 +618,13 @@
 		<div class="investments-lines" aria-hidden="true"></div>
 		<div class="container">
 			<div class="section-header section-header-light">
-				<span class="section-tag-light">{i18n.t.investments.label}</span>
-				<h2>{i18n.t.investments.heading}</h2>
-				<p class="section-sub-light">{i18n.t.investments.sub}</p>
+				<span class="section-tag-light">{m.investments_label()}</span>
+				<h2>{m.investments_heading()}</h2>
+				<p class="section-sub-light">{m.investments_sub()}</p>
 			</div>
 
 			<div class="inv-explorer">
-				<div class="inv-tabs" role="tablist" aria-label={i18n.t.investments.label}>
+				<div class="inv-tabs" role="tablist" aria-label={m.investments_label()}>
 					{#each investCats as cat, i (cat.slug)}
 						<button
 							type="button"
@@ -581,12 +653,12 @@
 						<span class="inv-panel-watermark" aria-hidden="true">{String(activeInvest + 1).padStart(2, '0')}</span>
 						<div class="inv-panel-head">
 							<span class="inv-panel-icon">{@render investIcon(cat.slug, 26)}</span>
-							<span class="inv-panel-tag"><span class="inv-panel-tag-dot"></span>{i18n.t.investments.detailTag}</span>
+							<span class="inv-panel-tag"><span class="inv-panel-tag-dot"></span>{m.investments_detail_tag()}</span>
 						</div>
 						<h3 class="inv-panel-title">{cat.name}</h3>
 						<p class="inv-panel-desc">{cat.desc}</p>
 
-						<span class="inv-panel-sub">{i18n.t.investments.detailHighlights}</span>
+						<span class="inv-panel-sub">{m.investments_detail_highlights()}</span>
 						<ul class="inv-highlights">
 							{#each cat.highlights as h}
 								<li>
@@ -599,8 +671,8 @@
 						</ul>
 
 						<div class="inv-panel-foot">
-							<a href="/investicije/{cat.slug}" class="inv-panel-link">
-								{i18n.t.ui.learnMore}
+							<a href={localizeHref(`/investicije/${cat.slug}`)} class="inv-panel-link">
+								{m.ui_learn_more()}
 								<span class="inv-panel-arrow" aria-hidden="true">
 									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 								</span>
@@ -616,7 +688,7 @@
 			</div>
 
 			<div class="section-cta">
-				<a href="/investicije" class="btn-primary">{i18n.t.investments.cta}</a>
+				<a href={localizeHref('/investicije')} class="btn-primary">{m.investments_cta()}</a>
 			</div>
 		</div>
 	</section>
@@ -637,18 +709,18 @@
 			{/if}
 		</svg>
 	{/snippet}
-	<section class="bento bento-light b2b-section reveal-card" use:reveal>
+	<section class="bento bento-light b2b-section reveal-card" class:b2b-paused={!b2bRunning} use:reveal>
 		<div class="b2b-backdrop" aria-hidden="true"></div>
 		<div class="container diaspora-layout">
 			<div class="diaspora-text">
-				<span class="section-tag">{i18n.t.b2b.label}</span>
-				<h2>{i18n.t.b2b.heading}</h2>
-				<p class="section-sub">{i18n.t.b2b.sub}</p>
+				<span class="section-tag">{m.b2b_label()}</span>
+				<h2>{m.b2b_heading()}</h2>
+				<p class="section-sub">{m.b2b_sub()}</p>
 				<ul class="b2b-list" onmouseleave={() => (b2bHover = false)}>
 					{#each b2bItems as item, i (item.slug)}
 						<li>
 							<a
-								href="/b2b-povezivanje/{item.slug}"
+								href={localizeHref(`/b2b-povezivanje/${item.slug}`)}
 								class="b2b-row"
 								class:active={activeB2b === i}
 								onmouseenter={() => { b2bHover = true; activeB2b = i; }}
@@ -667,7 +739,22 @@
 						</li>
 					{/each}
 				</ul>
-				<a href="/b2b-povezivanje" class="btn-primary">{i18n.t.b2b.cta}</a>
+				<div class="b2b-actions">
+					<a href={localizeHref('/b2b-povezivanje')} class="btn-primary">{m.b2b_cta()}</a>
+					<!-- Pauses / resumes the automatic cycling through the services (WCAG 2.2.2) -->
+					<button
+						type="button"
+						class="b2b-toggle"
+						onclick={toggleB2b}
+						aria-label={b2bRunning ? m.animation_pause() : m.animation_play()}
+					>
+						{#if b2bRunning}
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>
+						{:else}
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 001.5.86l12.5-7.5a1 1 0 000-1.72L8.5 3.64A1 1 0 007 4.5z"/></svg>
+						{/if}
+					</button>
+				</div>
 			</div>
 
 			<div class="diaspora-visual" aria-hidden="true">
@@ -735,14 +822,14 @@
 		<div class="svc-glow" aria-hidden="true"></div>
 		<div class="container">
 			<div class="section-header section-header-light">
-				<span class="section-tag-light">{i18n.t.services.label}</span>
-				<h2>{i18n.t.services.heading}</h2>
-				<p class="section-sub-light">{i18n.t.services.sub}</p>
+				<span class="section-tag-light">{m.services_label()}</span>
+				<h2>{m.services_heading()}</h2>
+				<p class="section-sub-light">{m.services_sub()}</p>
 			</div>
 			<div class="services-grid">
-				{#each i18n.t.services.items as svc, i}
-					{@const wide = i === 0 || i === i18n.t.services.items.length - 1}
-					<a href="/digitalne-usluge/{serviceSlugs[i]}" class="service-card" class:wide onpointermove={trackSpotlight}>
+				{#each lists.servicesItems() as svc, i}
+					{@const wide = i === 0 || i === lists.servicesItems().length - 1}
+					<a href={localizeHref(`/digitalne-usluge/${serviceSlugs[i]}`)} class="service-card" class:wide onpointermove={trackSpotlight}>
 						<span class="svc-spot" aria-hidden="true"></span>
 						<div class="svc-main">
 							<div class="svc-top">
@@ -796,7 +883,7 @@
 				{/each}
 			</div>
 			<div class="section-cta">
-				<a href="/digitalne-usluge" class="btn-primary">{i18n.t.services.cta}</a>
+				<a href={localizeHref('/digitalne-usluge')} class="btn-primary">{m.services_cta()}</a>
 			</div>
 		</div>
 	</section>
@@ -822,16 +909,16 @@
 		<div class="cta-inner">
 			<div class="cta-copy">
 				<span class="cta-eyebrow"><span class="cta-eyebrow-dot"></span>Semberija.app</span>
-				<h2>{i18n.t.joinCta.heading}</h2>
-				<p>{i18n.t.joinCta.desc}</p>
+				<h2>{m.join_cta_heading()}</h2>
+				<p>{m.join_cta_desc()}</p>
 				<div class="cta-btns">
-					<a href="/kontakt?tip=registracija" class="cta-btn-main">
-						<span>{i18n.t.nav.listCta}</span>
+					<a href={localizeHref('/kontakt?tip=registracija')} class="cta-btn-main">
+						<span>{m.nav_list_cta()}</span>
 						<span class="cta-btn-arrow" aria-hidden="true">
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
 					</a>
-					<a href="/promocija-kompanija" class="btn-cta-ghost">{i18n.t.joinCta.promote}</a>
+					<a href={localizeHref('/promocija-kompanija')} class="btn-cta-ghost">{m.join_cta_promote()}</a>
 				</div>
 			</div>
 
@@ -848,11 +935,11 @@
 						</span>
 						<span class="cta-verified">
 							<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-							{i18n.t.listing.verified}
+							{m.listing_verified()}
 						</span>
 					</div>
 					<ul class="cta-benefits">
-						{#each i18n.t.joinCta.benefits as benefit, i}
+						{#each lists.joinCtaBenefits() as benefit, i}
 							<li style="--d:{i}">
 								<span class="cta-check" aria-hidden="true">
 									<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -952,7 +1039,7 @@
 	.section-header h2,
 	.section-header-light h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(2rem, 4vw, 3.2rem);
+		font-size: clamp(2rem, 1.6rem + 2vw, 3.2rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.08;
@@ -1077,9 +1164,12 @@
 		height: 100%;
 		object-fit: cover;
 		display: block;
-		/* Slow cinematic push-in */
+		/* Slow cinematic push-in; stops with the video's pause button */
 		animation: hero-push 28s ease-in-out infinite alternate;
 		transform-origin: 50% 45%;
+	}
+	.hero-video.paused {
+		animation-play-state: paused;
 	}
 	@keyframes hero-push {
 		from { transform: scale(1.02); }
@@ -1146,8 +1236,9 @@
 		text-shadow: 0 1px 4px rgba(0,0,0,0.5);
 		pointer-events: none;
 	}
-	@media (min-width: 900px) {
-		.ai-note { right: calc(2rem + 52px); bottom: 2.1rem; font-size: 0.7rem; }
+	@media (min-width: 56.25em) {
+		/* Leaves room for the video pause/play button in the bottom-right corner */
+		.ai-note { right: calc(2rem + 66px); bottom: 2.1rem; font-size: 0.7rem; }
 		.hero-coords { display: block; }
 		.hero-corner { width: 36px; height: 36px; }
 		.hero-corner.tl, .hero-corner.tr { top: 2rem; }
@@ -1243,7 +1334,7 @@
 
 	.hero-headline {
 		font-family: var(--font-heading);
-		font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+		font-size: clamp(2.4rem, 2.08rem + 2.6vw, 4.6rem);
 		font-weight: 800;
 		/* Room for descenders (g, j, y): gradient text is clipped to the line box */
 		line-height: 1.12;
@@ -1263,7 +1354,7 @@
 	/* Supporting heading under the headline */
 	.hero-subheading {
 		font-family: var(--font-heading);
-		font-size: clamp(1.2rem, 2.4vw, 1.75rem);
+		font-size: clamp(1.2rem, 0.96rem + 1.2vw, 1.75rem);
 		font-weight: 700;
 		letter-spacing: -0.01em;
 		color: #FAF9F6;
@@ -1284,7 +1375,7 @@
 	.platform-section { scroll-margin-top: calc(var(--nav-h) + 1rem); }
 
 	.hero-sub {
-		font-size: clamp(1.1rem, 1.9vw, 1.3rem);
+		font-size: clamp(1.1rem, 0.76rem + 0.95vw, 1.3rem);
 		font-weight: 500;
 		color: #FAF9F6;
 		text-shadow: 0 1px 3px rgba(5,15,35,0.9), 0 2px 14px rgba(5,15,35,0.8), 0 0 28px rgba(5,15,35,0.5);
@@ -1304,18 +1395,18 @@
 
 	.hero-btns .btn-primary,
 	.hero-btns .btn-ghost {
-		font-size: 20px;
+		font-size: 1.25rem;
 		font-weight: 600;
 		padding: 1.05rem 2.4rem;
 	}
 
 	/* Narrow screens: keep the location pill compact */
-	@media (max-width: 640px) {
+	@media (max-width: 40em) {
 		.hero-tag { font-size: 0.72rem; letter-spacing: 0.1em; padding: 0.5rem 0.9rem; }
 	}
 
 	/* Narrow screens: stacked buttons share one width */
-	@media (max-width: 819px) {
+	@media (max-width: 51.1875em) {
 		.hero-btns { align-items: center; }
 		.hero-btns > a { width: 100%; max-width: 320px; }
 	}
@@ -1376,7 +1467,8 @@
 		align-items: center;
 		gap: 0.6rem;
 		padding: 0.5rem 1rem;
-		animation: scroll-bob 3s ease infinite;
+		/* A few bobs to draw the eye, then still (motion over 5 s would need a pause button) */
+		animation: scroll-bob 2.5s ease 2;
 	}
 
 	.hero-scroll:hover .hero-scroll-label { opacity: 1; letter-spacing: 0.22em; }
@@ -1406,6 +1498,42 @@
 		50%       { opacity: 1;    transform: translateX(-50%) translateY(5px); }
 	}
 
+	/* Video pause/play, tucked inside the bottom-right corner mark (same look as the contact page) */
+	.hero-toggle {
+		position: absolute;
+		right: calc(1.5rem + 8px);
+		bottom: calc(1.5rem + 8px);
+		z-index: 2;
+		display: grid;
+		place-items: center;
+		width: 46px;
+		height: 46px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		color: #FAF9F6;
+		background: rgba(8,14,26,0.35);
+		box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35), 0 10px 24px -10px rgba(0,0,0,0.6);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		cursor: pointer;
+		transition: background 0.3s ease, color 0.3s ease, transform 0.35s cubic-bezier(0.22,1,0.36,1);
+	}
+	.hero-toggle:hover { color: var(--cta); background: #FAF9F6; transform: scale(1.06); }
+	.hero-toggle:focus-visible { outline: 2px solid #FAF9F6; outline-offset: 3px; }
+	@media (min-width: 56.25em) {
+		.hero-toggle { right: calc(2rem + 8px); bottom: calc(2rem + 8px); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		/* Movement off; colour, shadow and opacity fades stay */
+		.hero-scroll { animation: none; }
+		.hero-scroll-label, .hero-scroll-line { transition: opacity 0.3s; }
+		.hero-primary::before { transition: none; }
+		.btn-primary:hover, .hero-primary:hover, .hero-primary:hover svg,
+		.hero-btns .btn-ghost:hover, .hero-toggle:hover { transform: none; }
+	}
+
 	/* ── BUSINESS SEARCH ── */
 	.search-bento {
 		background: var(--surface-light);
@@ -1419,7 +1547,7 @@
 	}
 	.search-title {
 		font-family: var(--font-heading);
-		font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+		font-size: clamp(1.8rem, 1.44rem + 1.8vw, 2.8rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.1;
@@ -1500,7 +1628,7 @@
 	}
 
 	/* Desktop: full-width search field, filters + button on the row below */
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.biz-search {
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
 			gap: 0.6rem;
@@ -1711,11 +1839,16 @@
 	.search-inner, .biz-search, .bs-field { min-width: 0; }
 	.bs-submit { min-width: 0; white-space: normal; }
 	.bs-chip { max-width: 100%; }
-	@media (max-width: 480px) {
+	@media (max-width: 30em) {
 		.biz-search { padding: 0.6rem; }
 		.bs-field { padding-left: 0.85rem; padding-right: 0.85rem; }
 		.bs-chips { gap: 0.45rem; }
 		.bs-chips-label { width: 100%; margin: 0 0 0.15rem; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.bs-chevron { transition: color 0.2s; }
+		.bs-submit::before { transition: none; }
+		.bs-submit:hover, .bs-chip:hover { transform: none; }
 	}
 
 	/* ── STATS ── */
@@ -1815,7 +1948,7 @@
 
 	.stat-value {
 		font-family: var(--font-heading);
-		font-size: clamp(2.8rem, 4.4vw, 3.9rem);
+		font-size: clamp(2.8rem, 1.76rem + 2.2vw, 3.9rem);
 		font-weight: 800;
 		line-height: 1;
 		letter-spacing: -0.045em;
@@ -1849,7 +1982,7 @@
 		.stat-tile, .stat-tile::after, .stat-sheen, .stat-icon, .stat-rule { transition: none; }
 		.stat-tile:hover { transform: none; }
 	}
-	@media (max-width: 480px) {
+	@media (max-width: 30em) {
 		.stat-tile { min-height: 190px; padding: 1.25rem; }
 		.stat-icon { width: 38px; height: 38px; }
 		.stat-label { font-size: 0.7rem; letter-spacing: 0.09em; }
@@ -1876,7 +2009,7 @@
 		gap: clamp(1rem, 2.5vw, 1.5rem);
 		max-width: 1120px;
 	}
-	@media (min-width: 720px) {
+	@media (min-width: 45em) {
 		.ad-section .ad-split-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 	}
 
@@ -2016,7 +2149,7 @@
 	.why-featured:hover .why-index { color: #f06a75; }
 	.why-featured h3 {
 		color: #FAF9F6;
-		font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+		font-size: clamp(1.6rem, 1.04rem + 1.3vw, 2.2rem);
 		letter-spacing: -0.035em;
 		line-height: 1.1;
 		margin-bottom: 0.85rem;
@@ -2058,15 +2191,15 @@
 		color: rgba(250,249,246,0.5);
 	}
 
-	@media (min-width: 640px) {
+	@media (min-width: 40em) {
 		.why-grid { grid-template-columns: repeat(2, 1fr); }
 		.why-featured { grid-column: 1 / -1; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.why-grid { grid-template-columns: 1.25fr 1fr 1fr; }
 		.why-featured { grid-column: 1; grid-row: 1 / span 2; min-height: 100%; }
 	}
-	@media (max-width: 420px) {
+	@media (max-width: 26.25em) {
 		.why-coords { display: none; }
 	}
 	@media (prefers-reduced-motion: reduce) {
@@ -2263,10 +2396,10 @@
 		transform: rotate(45deg);
 	}
 
-	@media (min-width: 600px) {
+	@media (min-width: 37.5em) {
 		.eco-grid { grid-template-columns: repeat(2, 1fr); }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.eco-grid { grid-template-columns: repeat(4, 1fr); }
 	}
 	@media (prefers-reduced-motion: reduce) {
@@ -2286,7 +2419,8 @@
 			radial-gradient(40% 50% at 20% 30%, rgba(64,120,200,0.45), transparent 70%),
 			radial-gradient(35% 45% at 85% 20%, rgba(196,42,56,0.28), transparent 70%);
 		filter: blur(30px);
-		animation: plat-drift 18s ease-in-out infinite alternate;
+		/* One drift that settles: an endless loop (over 5 s) would need a pause button */
+		animation: plat-drift 2.5s ease-in-out 2 alternate;
 		pointer-events: none;
 	}
 	@keyframes plat-drift {
@@ -2474,12 +2608,12 @@
 		transform: rotate(45deg);
 	}
 
-	@media (min-width: 640px) {
+	@media (min-width: 40em) {
 		.plat-grid { grid-template-columns: repeat(2, 1fr); }
 		/* 9 modules on two columns: the last one spans so the grid ends evenly */
 		.plat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.plat-grid { grid-template-columns: repeat(3, 1fr); }
 		.plat-card:last-child:nth-child(odd) { grid-column: auto; }
 	}
@@ -2578,7 +2712,7 @@
 	/* Cover band tinted with the company's brand colour */
 	.company-band {
 		position: relative;
-		height: 92px;
+		min-height: 92px;
 		overflow: hidden;
 		background:
 			radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--brand) 55%, transparent), transparent 70%),
@@ -2724,6 +2858,9 @@
 		.company-card:hover .company-avatar,
 		.company-btn:hover .company-btn-arrow { transform: none; }
 		.companies-section.revealed .companies-grid > .company-card:hover { transform: none; }
+		/* No scroll reveal: cards and the button are shown in their final state */
+		.companies-section .companies-grid > .company-card:nth-child(n) { opacity: 1; transform: none; transition: box-shadow 0.45s ease; }
+		.companies-section .section-cta { opacity: 1; transform: none; transition: none; }
 	}
 
 	/* ── INVESTMENTS ── */
@@ -2852,7 +2989,7 @@
 		right: -0.05em;
 		bottom: -0.22em;
 		font-family: var(--font-heading);
-		font-size: clamp(9rem, 18vw, 15rem);
+		font-size: clamp(9rem, 7.2rem + 9vw, 15rem);
 		font-weight: 800;
 		letter-spacing: -0.06em;
 		line-height: 1;
@@ -2903,7 +3040,7 @@
 
 	.inv-panel-title {
 		font-family: var(--font-heading);
-		font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+		font-size: clamp(1.8rem, 1.36rem + 1.7vw, 2.6rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.05;
@@ -3019,7 +3156,7 @@
 		border-radius: inherit;
 	}
 
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.inv-explorer { grid-template-columns: minmax(260px, 0.8fr) 1.2fr; }
 		.inv-tabs {
 			flex-direction: column;
@@ -3089,7 +3226,7 @@
 
 	.diaspora-text h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(2rem, 4vw, 3.2rem);
+		font-size: clamp(2rem, 1.6rem + 2vw, 3.2rem);
 		font-weight: 800;
 		color: var(--navy);
 		letter-spacing: -0.035em;
@@ -3210,6 +3347,8 @@
 	.b2b-ring.r1 { width: 38%; height: 38%; }
 	.b2b-ring.r2 { width: 76%; height: 76%; border-style: dashed; border-color: rgba(11,52,102,0.18); animation: b2b-spin 60s linear infinite; }
 	.b2b-ring.r3 { width: 98%; height: 98%; border-color: rgba(11,52,102,0.07); }
+	/* The B2B pause button stops every loop in the network visual, not only the cycling */
+	.b2b-paused :is(.b2b-ring, .b2b-links line, .b2b-hub-pulse) { animation-play-state: paused; }
 	@keyframes b2b-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 
 	.b2b-links {
@@ -3322,10 +3461,35 @@
 	}
 	.b2b-caption-sub { font-size: 0.82rem; color: #6b7380; }
 
+	.b2b-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+	/* Pause/play for the auto-cycling services (same look as the contact page video button, light variant) */
+	.b2b-toggle {
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+		width: 46px;
+		height: 46px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		color: var(--navy);
+		background: #ffffff;
+		box-shadow: inset 0 0 0 1px rgba(11,52,102,0.18), 0 10px 24px -14px rgba(15,23,42,0.4);
+		cursor: pointer;
+		transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.35s cubic-bezier(0.22,1,0.36,1);
+	}
+	.b2b-toggle:hover {
+		color: #FAF9F6;
+		background: var(--cta);
+		box-shadow: inset 0 0 0 1px var(--cta), 0 8px 16px -6px rgba(155,17,30,0.6);
+		transform: scale(1.06);
+	}
+	.b2b-toggle:focus-visible { outline: 2px solid var(--cta); outline-offset: 3px; }
+
 	@media (prefers-reduced-motion: reduce) {
 		.b2b-ring.r2, .b2b-links line.active, .b2b-hub-pulse, .b2b-caption { animation: none; }
 		.b2b-row, .b2b-row-icon, .b2b-row-arrow, .b2b-node { transition: none; }
-		.b2b-row.active { transform: none; }
+		.b2b-row.active, .b2b-toggle:hover { transform: none; }
 	}
 
 	/* ── SERVICES ── */
@@ -3443,7 +3607,7 @@
 		color: #FAF9F6;
 		margin-bottom: 0.5rem;
 	}
-	.service-card.wide h3 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); letter-spacing: -0.03em; }
+	.service-card.wide h3 { font-size: clamp(1.4rem, 0.88rem + 1.1vw, 1.75rem); letter-spacing: -0.03em; }
 	.service-card p {
 		font-size: 0.93rem;
 		line-height: 1.6;
@@ -3549,13 +3713,13 @@
 		background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03));
 	}
 
-	@media (min-width: 640px) {
+	@media (min-width: 40em) {
 		.services-grid { grid-template-columns: repeat(2, 1fr); }
 		.service-card.wide { grid-column: 1 / -1; grid-template-columns: 1.1fr 1fr; align-items: center; }
 		.service-card.wide .svc-visual { display: flex; }
 		.service-card.wide .svc-chart { display: block; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.services-grid { grid-template-columns: repeat(4, 1fr); }
 		.service-card.wide { grid-column: span 2; }
 	}
@@ -3638,7 +3802,7 @@
 	}
 	.cta-copy h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.3rem, 5vw, 3.9rem);
+		font-size: clamp(2.3rem, 2rem + 2.5vw, 3.9rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders (g, j, y): gradient text is clipped to the line box */
@@ -3840,7 +4004,8 @@
 		color: var(--navy);
 		background: #FAF9F6;
 		box-shadow: 0 20px 40px -18px rgba(0,0,0,0.6);
-		animation: cta-bob 6s ease-in-out infinite;
+		/* One bob, not an endless loop (motion over 5 s would need a pause button) */
+		animation: cta-bob 5s ease-in-out 1;
 	}
 	.cta-float-chart { top: -28px; right: -18px; background: rgba(8,37,72,0.9); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14), 0 20px 40px -18px rgba(0,0,0,0.6); }
 	.cta-float-pin { bottom: -22px; left: -16px; animation-delay: -3s; }
@@ -3850,17 +4015,17 @@
 		50% { transform: translateY(-8px); }
 	}
 
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.cta-inner { grid-template-columns: 1.15fr 0.85fr; }
 		.cta-copy { text-align: left; }
 		.cta-copy p { margin-left: 0; }
 		.cta-btns { justify-content: flex-start; }
 		.cta-visual { margin: 0 0 0 auto; }
 	}
-	@media (max-width: 1023px) {
+	@media (max-width: 63.9375em) {
 		.cta-rings { left: 50%; top: 75%; }
 	}
-	@media (max-width: 480px) {
+	@media (max-width: 30em) {
 		.cta-float-chart { right: -6px; }
 		.cta-float-pin { left: -6px; }
 		.cta-btn-main, .btn-cta-ghost { width: 100%; justify-content: space-between; }
@@ -3874,17 +4039,17 @@
 	}
 
 	/* ── Responsive (mobile-first) ── */
-	@media (min-width: 820px) {
+	@media (min-width: 51.25em) {
 		.hero-btns { flex-direction: row; flex-wrap: wrap; align-items: normal; }
 	}
-	@media (min-width: 600px) {
+	@media (min-width: 37.5em) {
 		.companies-grid { grid-template-columns: repeat(2, 1fr); }
 		.hero-scroll { bottom: 2rem; }
 	}
-	@media (min-width: 768px) {
+	@media (min-width: 48em) {
 		.hero-bento { min-height: 82vh; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.stats-bento { grid-template-columns: repeat(4, 1fr); }
 		.companies-grid { grid-template-columns: repeat(3, 1fr); }
 		.diaspora-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6rem; }

@@ -1,27 +1,26 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { verifiedFirmSlugs } from '$lib/data';
-	import { enquiryUrl } from '$lib/enquiry';
+	import { m } from '#lib/paraglide/messages.js';
+	import { verifiedFirmSlugs } from '#lib/data.js';
+	import { enquiryUrl } from '#lib/enquiry.js';
 
 	// Shows whether a listing is a verified member or compiled from public sources.
 	// part="badge" renders the status pill; part="claim" renders the claim link (public listings only).
 	let { slug, name, part = 'badge' }: { slug: string; name: string; part?: 'badge' | 'claim' } = $props();
 
 	const verified = $derived(verifiedFirmSlugs.includes(slug));
-	const l = $derived(i18n.t.listing);
 </script>
 
 {#if part === 'badge'}
-	<span class="status" class:verified title={verified ? l.verifiedHint : l.publicHint}>
+	<span class="status" class:verified title={verified ? m.listing_verified_hint() : m.listing_public_hint()}>
 		{#if verified}
 			<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
 		{:else}
 			<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
 		{/if}
-		{verified ? l.verified : l.public}
+		{verified ? m.listing_verified() : m.listing_public()}
 	</span>
 {:else if !verified}
-	<a class="claim" href={enquiryUrl('preuzimanje', name)}>{l.claim}</a>
+	<a class="claim" href={enquiryUrl('preuzimanje', name)}>{m.listing_claim()}</a>
 {/if}
 
 <style>

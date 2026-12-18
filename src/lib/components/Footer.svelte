@@ -1,32 +1,20 @@
 <script lang="ts">
-	import { i18n, langMeta, type Lang } from '$lib/i18n.svelte';
-	import { footerPlatforms } from '$lib/regionalPlatforms';
-	import faviconUrl from '$lib/assets/favicon.svg';
-	import FooterCrest from '$lib/components/FooterCrest.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { page } from '$app/state';
+	import { locales, getLocale, localizeHref, deLocalizeHref, type Locale } from '#lib/paraglide/runtime.js';
+	import { languageNames } from '#lib/languages.js';
+	import { footerPlatforms } from '#lib/regionalPlatforms.js';
+	import faviconUrl from '#lib/assets/favicon.svg';
+	import FooterCrest from '#lib/components/FooterCrest.svelte';
+	import { legalPages, legalTexts } from '#lib/legal/index.js';
 
-	// Screen-reader labels for the icon-only "back to top" button and the language group
-	const toTopLabel: Record<string, string> = {
-		sr: 'Nazad na vrh',
-		en: 'Back to top',
-		it: 'Torna su',
-		ru: 'Наверх',
-		de: 'Nach oben'
-	};
-	const langLabel: Record<string, string> = {
-		sr: 'Jezik',
-		en: 'Language',
-		it: 'Lingua',
-		ru: 'Язык',
-		de: 'Sprache'
-	};
-	const langs = Object.keys(langMeta) as Lang[];
-	const devLabel: Record<string, string> = {
-		sr: 'Razvija',
-		en: 'Developed by',
-		it: 'Sviluppato da',
-		ru: 'Разработчик',
-		de: 'Entwickelt von'
-	};
+	// The language only changes with a full page load (data-sveltekit-reload on the links).
+	const current = getLocale();
+	const legal = legalTexts();
+
+	// The same page in another language: strip the current prefix, add the target one.
+	const hrefFor = (locale: Locale) =>
+		localizeHref(deLocalizeHref(page.url.pathname + page.url.search + page.url.hash), { locale });
 
 	function toTop() {
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,86 +36,86 @@
 	<div class="footer-band-wrap">
 		<div class="footer-band">
 			<div class="footer-band-copy">
-				<h3>{i18n.t.platform.joinHeading}</h3>
-				<p>{i18n.t.platform.joinDesc}</p>
+				<h3>{m.platform_join_heading()}</h3>
+				<p>{m.platform_join_desc()}</p>
 			</div>
 			<div class="footer-band-btns">
-				<a href="/kontakt?tip=registracija" class="band-main">
-					<span>{i18n.t.nav.listCta}</span>
+				<a href={localizeHref('/kontakt?tip=registracija')} class="band-main">
+					<span>{m.nav_list_cta()}</span>
 					<span class="band-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
 				</a>
-				<a href="/kontakt" class="band-ghost">{i18n.t.nav.contact}</a>
+				<a href={localizeHref('/kontakt')} class="band-ghost">{m.nav_contact()}</a>
 			</div>
 		</div>
 	</div>
 
 	<div class="footer-inner">
 		<div class="footer-brand">
-			<a href="/" class="footer-logo">
+			<a href={localizeHref('/')} class="footer-logo">
 				<img src={faviconUrl} alt="Semberija.app" class="footer-logo-icon" />
 				<img src="/Semberija%20app.png" alt="Semberija.app" class="footer-logo-wordmark" />
 			</a>
-			<p class="footer-tagline">{i18n.t.footer.tagline}</p>
-			<p class="footer-desc">{i18n.t.footer.desc}</p>
+			<p class="footer-tagline">{m.footer_tagline()}</p>
+			<p class="footer-desc">{m.footer_desc()}</p>
 			<div class="footer-contact">
 				<p class="contact-item">
 					<span class="contact-icon" aria-hidden="true">
 						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
 					</span>
-					<span>{i18n.t.footer.address}</span>
+					<span>{m.footer_address()}</span>
 				</p>
-				<a href="mailto:{i18n.t.footer.email}" class="contact-item">
+				<a href="mailto:{m.footer_email()}" class="contact-item">
 					<span class="contact-icon" aria-hidden="true">
 						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
 					</span>
-					<span>{i18n.t.footer.email}</span>
+					<span>{m.footer_email()}</span>
 				</a>
 			</div>
 			<a href="https://zoemilano.rs/" class="dev-link" target="_blank" rel="noopener">
-				<span class="dev-label">{devLabel[i18n.lang] ?? devLabel.en}</span>
+				<span class="dev-label">{m.footer_developed_by()}</span>
 				<span class="dev-name">ZOE&nbsp;MILANO</span>
 				<span class="dev-url">zoemilano.rs</span>
 				<span class="dev-arrow" aria-hidden="true">
 					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 				</span>
-				<span class="sr-only">{i18n.t.regions.newTab}</span>
+				<span class="sr-only">{m.regions_new_tab()}</span>
 			</a>
 		</div>
 
 		<div class="footer-col">
-			<h4>{i18n.t.footer.colPlatform}</h4>
-			<nav class="footer-nav" aria-label={i18n.t.footer.colPlatform}>
-				<a href="/platforma"><span>{i18n.t.nav.platformOverview}</span>{@render arrow()}</a>
-				<a href="/kompanije"><span>{i18n.t.nav.companies}</span>{@render arrow()}</a>
-				<a href="/investicije"><span>{i18n.t.nav.investments}</span>{@render arrow()}</a>
-				<a href="/fondovi"><span>{i18n.t.funding.heading}</span>{@render arrow()}</a>
-				<a href="/b2b-povezivanje"><span>{i18n.t.nav.b2b}</span>{@render arrow()}</a>
-				<a href="/digitalne-usluge"><span>{i18n.t.nav.services}</span>{@render arrow()}</a>
+			<h4>{m.footer_col_platform()}</h4>
+			<nav class="footer-nav" aria-label={m.footer_col_platform()}>
+				<a href={localizeHref('/platforma')}><span>{m.nav_platform_overview()}</span>{@render arrow()}</a>
+				<a href={localizeHref('/kompanije')}><span>{m.nav_companies()}</span>{@render arrow()}</a>
+				<a href={localizeHref('/investicije')}><span>{m.nav_investments()}</span>{@render arrow()}</a>
+				<a href={localizeHref('/fondovi')}><span>{m.funding_heading()}</span>{@render arrow()}</a>
+				<a href={localizeHref('/b2b-povezivanje')}><span>{m.nav_b2b()}</span>{@render arrow()}</a>
+				<a href={localizeHref('/digitalne-usluge')}><span>{m.nav_services()}</span>{@render arrow()}</a>
 			</nav>
 		</div>
 
 		<div class="footer-col">
-			<h4>{i18n.t.nav.network}</h4>
-			<nav class="footer-nav" aria-label={i18n.t.nav.network}>
-				<a href="/poslovni-upiti"><span>{i18n.t.nav.enquiries}</span>{@render arrow()}</a>
-				<a href="/poslovne-prilike"><span>{i18n.t.nav.opportunities}</span>{@render arrow()}</a>
-				<a href="/vijesti"><span>{i18n.t.nav.news}</span>{@render arrow()}</a>
-				<a href="/dogadjaji"><span>{i18n.t.nav.events}</span>{@render arrow()}</a>
-				<a href="/promocija-kompanija"><span>{i18n.t.nav.promote}</span>{@render arrow()}</a>
-				<a href="/o-nama"><span>{i18n.t.nav.about}</span>{@render arrow()}</a>
+			<h4>{m.nav_network()}</h4>
+			<nav class="footer-nav" aria-label={m.nav_network()}>
+				<a href={localizeHref('/poslovni-upiti')}><span>{m.nav_enquiries()}</span>{@render arrow()}</a>
+				<a href={localizeHref('/poslovne-prilike')}><span>{m.nav_opportunities()}</span>{@render arrow()}</a>
+				<a href={localizeHref('/vijesti')}><span>{m.nav_news()}</span>{@render arrow()}</a>
+				<a href={localizeHref('/dogadjaji')}><span>{m.nav_events()}</span>{@render arrow()}</a>
+				<a href={localizeHref('/promocija-kompanija')}><span>{m.nav_promote()}</span>{@render arrow()}</a>
+				<a href={localizeHref('/o-nama')}><span>{m.nav_about()}</span>{@render arrow()}</a>
 			</nav>
 		</div>
 
 		<div class="footer-col">
-			<h4>{i18n.t.regions.label}</h4>
-			<nav class="footer-nav" aria-label={i18n.t.regions.label}>
+			<h4>{m.regions_label()}</h4>
+			<nav class="footer-nav" aria-label={m.regions_label()}>
 				{#each footerPlatforms as p (p.id)}
 					<a href={p.url} target="_blank" rel="noopener">
 						<span class="fl-dot" style="--h:{p.hue}" aria-hidden="true"></span>
 						<span>{p.name}</span>{@render arrow()}
-						<span class="sr-only">{i18n.t.regions.newTab}</span>
+						<span class="sr-only">{m.regions_new_tab()}</span>
 					</a>
 				{/each}
 			</nav>
@@ -136,36 +124,37 @@
 
 	<div class="footer-bottom">
 		<div class="footer-bottom-row">
-			<span class="footer-copy">{i18n.t.legal.copyright}</span>
-			<nav class="footer-legal" aria-label="Legal">
-				<a href="/legal/privacy">{i18n.t.legal.privacy}</a>
-				<a href="/legal/terms">{i18n.t.legal.terms}</a>
-				<a href="/legal/cookies">{i18n.t.legal.cookies}</a>
-				<a href="/legal/gdpr">{i18n.t.legal.gdpr}</a>
-				<a href="/legal/disclaimer">{i18n.t.legal.disclaimer}</a>
+			<span class="footer-copy">{m.legal_copyright()}</span>
+			<nav class="footer-legal" aria-label={legal.ui.navLabel}>
+				{#each legalPages as key (key)}
+					<a href={localizeHref(`/${key}`)}>{legal[key].title}</a>
+				{/each}
 			</nav>
 		</div>
 		<div class="footer-bottom-row">
-			<div class="footer-langs" role="group" aria-label={langLabel[i18n.lang] ?? langLabel.en}>
-				{#each langs as l}
-					<button
-						type="button"
+			<!-- Plain links: work without JS, crawlable; a full reload renders the new language -->
+			<nav class="footer-langs" aria-label={m.language_label()}>
+				{#each locales as l (l)}
+					<a
+						href={hrefFor(l)}
+						hreflang={l}
+						lang={l}
 						class="lang-btn"
-						class:active={i18n.lang === l}
-						aria-pressed={i18n.lang === l}
-						title={langMeta[l].label}
-						onclick={() => i18n.setLang(l)}
-					>{l.toUpperCase()}</button>
+						class:active={current === l}
+						aria-current={current === l ? 'true' : undefined}
+						title={languageNames[l]}
+						data-sveltekit-reload
+					>{l.toUpperCase()}</a>
 				{/each}
-			</div>
+			</nav>
 			<div class="footer-end">
-				<button class="to-top" onclick={toTop} aria-label={toTopLabel[i18n.lang] ?? toTopLabel.en}>
+				<button class="to-top" onclick={toTop} aria-label={m.footer_back_to_top()}>
 					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 				</button>
 			</div>
 		</div>
 		<!-- Independent platform statement -->
-		<p class="footer-statement">{i18n.t.legal.statement}</p>
+		<p class="footer-statement">{m.legal_statement()}</p>
 	</div>
 </footer>
 
@@ -228,7 +217,7 @@
 		mask-image: radial-gradient(ellipse 60% 58% at 50% 45%, #000 25%, transparent 78%);
 		pointer-events: none;
 	}
-	@media (max-width: 899px) {
+	@media (max-width: 56.1875em) {
 		/* Phones/tablets: own square area, centred in the footer behind the link columns,
 		   below the frosted join band */
 		.footer-crest {
@@ -278,7 +267,7 @@
 	}
 	.footer-band-copy h3 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+		font-size: clamp(1.5rem, 1.12rem + 1.4vw, 2.1rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.1;
@@ -550,6 +539,9 @@
 		box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
 	}
 	.lang-btn {
+		display: inline-block;
+		text-align: center;
+		text-decoration: none;
 		min-width: 38px;
 		padding: 0.4rem 0.6rem;
 		border: 0;
@@ -610,21 +602,26 @@
 		border: 0;
 	}
 
-	@media (min-width: 640px) {
+	@media (min-width: 40em) {
 		.footer-inner { grid-template-columns: repeat(2, 1fr); }
 		.footer-brand { grid-column: 1 / -1; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.footer-band { flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; }
 		.footer-bottom-row { flex-direction: row; align-items: center; justify-content: space-between; }
 	}
-	@media (min-width: 1100px) {
+	@media (min-width: 68.75em) {
 		.footer-inner { grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 3rem; }
 		.footer-brand { grid-column: auto; }
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.band-main, .band-main-arrow, .footer-nav a, .footer-nav a :global(.fl-arrow), .to-top, .footer-logo { transition: none; }
-		.band-main:hover, .band-main:hover .band-main-arrow, .footer-nav a:hover, .to-top:hover, .footer-logo:hover { transform: none; }
+		/* Movement off; colour, shadow and opacity fades stay */
+		.band-main-arrow, .footer-logo, .dev-arrow { transition: none; }
+		.band-main { transition: box-shadow 0.35s ease; }
+		.footer-nav a { transition: color 0.25s ease; }
+		.footer-nav a :global(.fl-arrow) { transition: opacity 0.25s ease; }
+		.to-top { transition: background 0.3s ease, box-shadow 0.3s ease; }
+		.band-main:hover, .band-main:hover .band-main-arrow, .footer-nav a:hover, .to-top:hover, .footer-logo:hover, .dev-link:hover .dev-arrow { transform: none; }
 	}
 </style>

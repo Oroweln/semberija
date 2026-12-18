@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { reveal } from '$lib/actions/reveal';
-	import { b2bItemSlugs } from '$lib/data';
-	import { enquiryUrl } from '$lib/enquiry';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { reveal } from '#lib/actions/reveal.js';
+	import { b2bItemSlugs } from '#lib/data.js';
+	import { enquiryUrl } from '#lib/enquiry.js';
 
 	const items = $derived(
-		i18n.t.b2b.items.map((item, i) => ({ ...item, slug: b2bItemSlugs[i] }))
+		lists.b2bItems().map((item, i) => ({ ...item, slug: b2bItemSlugs[i] }))
 	);
 
 	// Hero network: service nodes evenly spaced on a circle around the hub (percent coords)
@@ -17,7 +19,7 @@
 </script>
 
 <svelte:head>
-	<title>{i18n.t.b2b.heading} — Semberija.app</title>
+	<title>{m.b2b_heading()} — Semberija.app</title>
 </svelte:head>
 
 {#snippet b2bIcon(i: number, size: number)}
@@ -43,17 +45,17 @@
 	<div class="top-lines" aria-hidden="true"></div>
 	<div class="container hero-grid">
 		<div class="hero-copy">
-			<span class="page-label"><span class="page-label-dot"></span>{i18n.t.b2b.label}</span>
-			<h1>{i18n.t.b2b.heading}</h1>
-			<p class="page-sub">{i18n.t.b2b.sub}</p>
+			<span class="page-label"><span class="page-label-dot"></span>{m.b2b_label()}</span>
+			<h1>{m.b2b_heading()}</h1>
+			<p class="page-sub">{m.b2b_sub()}</p>
 			<div class="hero-btns">
 				<a href={enquiryUrl('b2b')} class="btn-main">
-					<span>{i18n.t.b2b.cta}</span>
+					<span>{m.b2b_cta()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
 				</a>
-				<a href="#usluge" class="btn-ghost">{i18n.t.ui.explore}</a>
+				<a href="#usluge" class="btn-ghost">{m.ui_explore()}</a>
 			</div>
 		</div>
 
@@ -72,7 +74,7 @@
 			</span>
 			{#each items as item, i (item.slug)}
 				<a
-					href="/b2b-povezivanje/{item.slug}"
+					href={localizeHref(`/b2b-povezivanje/${item.slug}`)}
 					class="net-node"
 					class:active={hovered === i}
 					style="left:{nodes[i].x}%; top:{nodes[i].y}%"
@@ -95,7 +97,7 @@
 		<div class="items-grid">
 			{#each items as item, i (item.slug)}
 				<a
-					href="/b2b-povezivanje/{item.slug}"
+					href={localizeHref(`/b2b-povezivanje/${item.slug}`)}
 					class="item-card"
 					class:featured={i === 0}
 					onmouseenter={() => (hovered = i)}
@@ -119,7 +121,7 @@
 						{/each}
 					</ul>
 					<span class="item-foot">
-						<span class="item-go">{i18n.t.ui.learnMore}</span>
+						<span class="item-go">{m.ui_learn_more()}</span>
 						<span class="item-arrow" aria-hidden="true">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
@@ -136,18 +138,18 @@
 					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
 				</span>
 				<div>
-					<h2>{i18n.t.ui.joinB2b}</h2>
-					<p>{i18n.t.ui.joinB2bDesc}</p>
+					<h2>{m.ui_join_b2b()}</h2>
+					<p>{m.ui_join_b2b_desc()}</p>
 				</div>
 			</div>
 			<div class="join-btns">
 				<a href={enquiryUrl('b2b')} class="btn-main">
-					<span>{i18n.t.b2b.cta}</span>
+					<span>{m.b2b_cta()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
 				</a>
-				<a href="/kontakt" class="btn-ghost">{i18n.t.ui.contactUs}</a>
+				<a href={localizeHref('/kontakt')} class="btn-ghost">{m.ui_contact_us()}</a>
 			</div>
 		</div>
 	</div>
@@ -228,7 +230,7 @@
 	}
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.8rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.8rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -574,7 +576,7 @@
 	.item-card.featured:hover .item-icon { background: linear-gradient(150deg, #c42a38 0%, var(--cta) 100%); }
 	.item-card.featured .item-num { color: rgba(250,249,246,0.5); }
 	.item-card.featured:hover .item-num { color: #f06a75; }
-	.item-card.featured h2 { color: #FAF9F6; font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.03em; }
+	.item-card.featured h2 { color: #FAF9F6; font-size: clamp(1.5rem, 1.04rem + 1.3vw, 2rem); letter-spacing: -0.03em; }
 	.item-card.featured .item-desc { color: rgba(250,249,246,0.8); font-size: 1rem; max-width: 52ch; }
 	.item-card.featured .item-highlights li { color: #FAF9F6; }
 	.item-card.featured .item-check { color: #7fd1b2; background: rgba(127,209,178,0.14); }
@@ -611,7 +613,7 @@
 	.join-copy > div { min-width: 0; }
 	.join-copy h2 { overflow-wrap: break-word; hyphens: auto; }
 	/* Phones: icon above the text so the heading gets the full width */
-	@media (max-width: 479px) {
+	@media (max-width: 29.9375em) {
 		.join-copy { flex-direction: column; gap: 0.9rem; }
 	}
 	.join-icon {
@@ -627,7 +629,7 @@
 	}
 	.join-box h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.5rem, 3vw, 2.1rem);
+		font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -636,15 +638,15 @@
 	.join-box p { font-size: 1rem; line-height: 1.6; color: rgba(250,249,246,0.78); max-width: 54ch; }
 
 	/* ─── Responsive ─── */
-	@media (min-width: 640px) {
+	@media (min-width: 40em) {
 		.items-grid { grid-template-columns: repeat(2, 1fr); }
 		.item-card.featured { grid-column: 1 / -1; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.join-box { flex-direction: row; align-items: center; justify-content: space-between; }
 		.join-btns { flex-shrink: 0; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.hero-grid { grid-template-columns: 1.15fr 0.85fr; }
 		.net { display: block; }
 		.items-grid { grid-template-columns: repeat(3, 1fr); }
@@ -652,7 +654,14 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.net-hub-pulse, .net-links line.active { animation: none; }
-		.item-card, .item-card::before, .item-icon, .item-arrow, .item-watermark, .net-node, .btn-main, .btn-main-arrow { transition: none; }
+		/* Movement off; colour, shadow and opacity fades stay */
+		.item-card::before, .btn-main, .btn-main-arrow { transition: none; }
+		.item-card { transition: box-shadow 0.45s ease; }
+		.item-icon { transition: background 0.4s ease; }
+		.item-arrow { transition: background 0.35s ease, color 0.35s ease, box-shadow 0.35s ease; }
+		.item-watermark { transition: color 0.5s ease; }
+		.net-node { transition: background 0.35s ease, color 0.35s ease; }
+		.net-tip { transition: opacity 0.25s ease; }
 		.item-card:hover, .item-card:hover .item-icon, .item-card:hover .item-arrow, .item-card:hover .item-watermark,
 		.btn-main:hover, .btn-main:hover .btn-main-arrow { transform: none; }
 		.net-node.active { transform: translate(-50%, -50%); }

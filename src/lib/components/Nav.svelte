@@ -1,7 +1,9 @@
 <script lang="ts">
-	import { page } from '$app/stores';
-	import { i18n, langMeta, type Lang } from '$lib/i18n.svelte';
-	import faviconUrl from '$lib/assets/favicon.svg';
+	import { m } from '#lib/paraglide/messages.js';
+	import { page } from '$app/state';
+	import { locales, getLocale, localizeHref, deLocalizeHref, type Locale } from '#lib/paraglide/runtime.js';
+	import { languageNames } from '#lib/languages.js';
+	import faviconUrl from '#lib/assets/favicon.svg';
 
 	type NavItem = { href: string; label: string };
 	type Menu = { id: string; label: string; href?: string; items: NavItem[] };
@@ -36,8 +38,12 @@
 		}
 	}
 
-	const langs = Object.entries(langMeta) as [Lang, { label: string }][];
-	const langTitle: Record<string, string> = { sr: 'Jezik', en: 'Language', it: 'Lingua', ru: 'Язык', de: 'Sprache' };
+	// The language only changes with a full page load (data-sveltekit-reload on the links).
+	const current = getLocale();
+
+	// The same page in another language: strip the current prefix, add the target one.
+	const hrefFor = (locale: Locale) =>
+		localizeHref(deLocalizeHref(page.url.pathname + page.url.search + page.url.hash), { locale });
 
 	$effect(() => {
 		const handler = () => { scrolled = window.scrollY > 60; };
@@ -46,7 +52,7 @@
 	});
 
 	$effect(() => {
-		$page.url.pathname;
+		page.url.pathname;
 		mobileOpen = false;
 		openMenu = null;
 		clearTimeout(closeTimer);
@@ -56,44 +62,44 @@
 	const menus = $derived<Menu[]>([
 		{
 			id: 'explore',
-			label: i18n.t.nav.explore,
+			label: m.nav_explore(),
 			items: [
-				{ href: '/kompanije',          label: i18n.t.nav.companies },
-				{ href: '/djelatnosti',     label: i18n.t.nav.industries },
-				{ href: '/poslovni-direktorijum',          label: i18n.t.nav.directory },
-				{ href: '/kompanije#pretraga', label: i18n.t.nav.search }
+				{ href: '/kompanije',          label: m.nav_companies() },
+				{ href: '/djelatnosti',     label: m.nav_industries() },
+				{ href: '/poslovni-direktorijum',          label: m.nav_directory() },
+				{ href: '/kompanije#pretraga', label: m.nav_search() }
 			]
 		},
 		{
 			id: 'business',
-			label: i18n.t.nav.business,
+			label: m.nav_business(),
 			items: [
-				{ href: '/b2b-povezivanje',                  label: i18n.t.nav.b2b },
-				{ href: '/investicije',          label: i18n.t.nav.investments },
-				{ href: '/b2b-povezivanje/medjunarodna-saradnja',  label: i18n.t.nav.international },
-				{ href: '/poslovni-upiti',          label: i18n.t.nav.enquiries },
-				{ href: '/promocija-kompanija',               label: i18n.t.nav.promote }
+				{ href: '/b2b-povezivanje',                  label: m.nav_b2b() },
+				{ href: '/investicije',          label: m.nav_investments() },
+				{ href: '/b2b-povezivanje/medjunarodna-saradnja',  label: m.nav_international() },
+				{ href: '/poslovni-upiti',          label: m.nav_enquiries() },
+				{ href: '/promocija-kompanija',               label: m.nav_promote() }
 			]
 		},
 		{
 			id: 'platform',
-			label: i18n.t.nav.platform,
+			label: m.nav_platform(),
 			href: '/platforma',
 			items: [
-				{ href: '/platforma', label: i18n.t.nav.platformOverview },
-				{ href: '/digitalne-usluge',  label: i18n.t.nav.services },
-				{ href: '/poslovne-prilike', label: i18n.t.nav.opportunities }
+				{ href: '/platforma', label: m.nav_platform_overview() },
+				{ href: '/digitalne-usluge',  label: m.nav_services() },
+				{ href: '/poslovne-prilike', label: m.nav_opportunities() }
 			]
 		},
 		{
 			id: 'about',
-			label: i18n.t.nav.about,
+			label: m.nav_about(),
 			href: '/o-nama',
 			items: [
-				{ href: '/o-nama',    label: i18n.t.nav.about },
-				{ href: '/vijesti',   label: i18n.t.nav.news },
-				{ href: '/dogadjaji', label: i18n.t.nav.events },
-				{ href: '/kontakt',   label: i18n.t.nav.contact }
+				{ href: '/o-nama',    label: m.nav_about() },
+				{ href: '/vijesti',   label: m.nav_news() },
+				{ href: '/dogadjaji', label: m.nav_events() },
+				{ href: '/kontakt',   label: m.nav_contact() }
 			]
 		}
 	]);
@@ -120,7 +126,7 @@
 
 	function isActive(href: string) {
 		if (href.includes('#')) return false;
-		const path = $page.url.pathname;
+		const path = deLocalizeHref(page.url.pathname);
 		if (href === '/') return path === '/';
 		return path === href || path.startsWith(href + '/');
 	}
@@ -134,15 +140,15 @@
 
 <nav class="nav" class:scrolled class:mobile-open={mobileOpen} aria-label="Main">
 	<div class="nav-inner">
-		<a href="/" class="logo">
+		<a href={localizeHref('/')} class="logo">
 			<img src={faviconUrl} alt="Semberija.app" class="logo-icon" />
 			<img src="/semberija-wordmark-svetlo.svg" alt="Semberija.app" class="logo-wordmark" />
 		</a>
 
 		<ul class="nav-links">
 			<li>
-				<a href="/" class="nav-link" class:active={isActive('/')} aria-current={isActive('/') ? 'page' : undefined}>
-					{i18n.t.nav.home}
+				<a href={localizeHref('/')} class="nav-link" class:active={isActive('/')} aria-current={isActive('/') ? 'page' : undefined}>
+					{m.nav_home()}
 				</a>
 			</li>
 			{#each menus as menu (menu.id)}
@@ -157,7 +163,7 @@
 					{#if menu.href}
 						<!-- Top-level link (e.g. O nama) still goes to its page; hover/focus shows the dropdown -->
 						<a
-							href={menu.href}
+							href={localizeHref(menu.href)}
 							class="nav-link nav-dropdown-toggle"
 							class:active={menuActive(menu)}
 							aria-haspopup="true"
@@ -185,7 +191,7 @@
 							<p class="nav-dropdown-head">{menu.label}</p>
 							{#each menu.items as link, i}
 								<a
-									href={link.href}
+									href={localizeHref(link.href)}
 									class="nav-dropdown-link"
 									class:active={isActive(link.href)}
 									aria-current={isActive(link.href) ? 'page' : undefined}
@@ -206,8 +212,8 @@
 
 		<div class="nav-actions">
 			<div class="lang-select" class:open={langOpen}>
-				<button class="lang-toggle" onclick={() => (langOpen = !langOpen)} aria-label="Switch language" aria-expanded={langOpen}>
-					{i18n.lang.toUpperCase()}
+				<button class="lang-toggle" onclick={() => (langOpen = !langOpen)} aria-label={m.language_label()} aria-expanded={langOpen}>
+					{current.toUpperCase()}
 					<svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" style="margin-left:3px;opacity:0.6">
 						<path d="M1 3l4 4 4-4"/>
 					</svg>
@@ -216,25 +222,31 @@
 					<!-- svelte-ignore a11y_no_static_element_interactions -->
 					<!-- svelte-ignore a11y_click_events_have_key_events -->
 					<div class="lang-backdrop" onclick={() => (langOpen = false)}></div>
+					<!-- Plain links: they work without JS, crawlers can follow every language, and
+					     data-sveltekit-reload loads the page fresh so every text is in the new language. -->
 					<div class="lang-dropdown">
-						{#each langs as [code, meta]}
-							<button
+						{#each locales as code (code)}
+							<a
+								href={hrefFor(code)}
+								hreflang={code}
+								lang={code}
 								class="lang-option"
-								class:active={i18n.lang === code}
-								onclick={() => { i18n.setLang(code); langOpen = false; }}
+								class:active={current === code}
+								aria-current={current === code ? 'true' : undefined}
+								data-sveltekit-reload
 							>
 								<span class="lang-code">{code.toUpperCase()}</span>
-								<span class="lang-label">{meta.label}</span>
-								{#if i18n.lang === code}
+								<span class="lang-label">{languageNames[code]}</span>
+								{#if current === code}
 									<svg class="lang-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
 								{/if}
-							</button>
+							</a>
 						{/each}
 					</div>
 				{/if}
 			</div>
-			<a href="/kontakt?tip=registracija" class="btn-cta">
-				{i18n.t.nav.listCta}
+			<a href={localizeHref('/kontakt?tip=registracija')} class="btn-cta">
+				{m.nav_list_cta()}
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
 			</a>
 		</div>
@@ -255,20 +267,20 @@
 
 	{#if mobileOpen}
 		<div class="mobile-menu" id="mobile-menu">
-			<a href="/" class="mobile-link" class:active={isActive('/')} aria-current={isActive('/') ? 'page' : undefined}>{i18n.t.nav.home}</a>
+			<a href={localizeHref('/')} class="mobile-link" class:active={isActive('/')} aria-current={isActive('/') ? 'page' : undefined}>{m.nav_home()}</a>
 
 			<!-- Every group is always expanded so all links are visible -->
 			<div class="mobile-groups">
 				{#each menus as menu (menu.id)}
 					<div class="mobile-group">
 						{#if menu.href}
-							<a href={menu.href} class="mobile-group-title" class:active={menuActive(menu)}>{menu.label}</a>
+							<a href={localizeHref(menu.href)} class="mobile-group-title" class:active={menuActive(menu)}>{menu.label}</a>
 						{:else}
 							<p class="mobile-group-title" class:active={menuActive(menu)}>{menu.label}</p>
 						{/if}
 						{#each menu.items as link}
 							<a
-								href={link.href}
+								href={localizeHref(link.href)}
 								class="mobile-sublink"
 								class:active={isActive(link.href)}
 								aria-current={isActive(link.href) ? 'page' : undefined}
@@ -284,24 +296,26 @@
 			</div>
 
 			<div class="mobile-langs">
-				<p class="mobile-group-title" id="mobile-lang-title">{langTitle[i18n.lang] ?? langTitle.en}</p>
-				<div class="mobile-lang-row" role="group" aria-labelledby="mobile-lang-title">
-					{#each langs as [code, meta]}
-						<button
-							type="button"
+				<p class="mobile-group-title" id="mobile-lang-title">{m.language_label()}</p>
+				<nav class="mobile-lang-row" aria-labelledby="mobile-lang-title">
+					{#each locales as code (code)}
+						<a
+							href={hrefFor(code)}
+							hreflang={code}
+							lang={code}
 							class="mobile-lang"
-							class:active={i18n.lang === code}
-							aria-pressed={i18n.lang === code}
-							title={meta.label}
-							onclick={() => i18n.setLang(code)}
+							class:active={current === code}
+							aria-current={current === code ? 'true' : undefined}
+							title={languageNames[code]}
+							data-sveltekit-reload
 						>
 							{code.toUpperCase()}
-						</button>
+						</a>
 					{/each}
-				</div>
+				</nav>
 			</div>
 
-			<a href="/kontakt?tip=registracija" class="mobile-cta">{i18n.t.nav.listCta}</a>
+			<a href={localizeHref('/kontakt?tip=registracija')} class="mobile-cta">{m.nav_list_cta()}</a>
 		</div>
 	{/if}
 </nav>
@@ -335,7 +349,7 @@
 	.nav-inner {
 		position: relative;
 		padding: 0 clamp(1.5rem, 3.5vw, 4rem);
-		height: var(--nav-h);
+		min-height: var(--nav-h);
 		display: flex;
 		align-items: center;
 		gap: 2rem;
@@ -380,7 +394,7 @@
 		filter: drop-shadow(0 1px 1px rgba(0,0,0,0.55)) drop-shadow(0 0 16px rgba(255,255,255,0.26));
 	}
 
-	@media (min-width: 480px) {
+	@media (min-width: 30em) {
 		.logo-wordmark { height: 30px; }
 	}
 
@@ -404,7 +418,7 @@
 		display: flex;
 		align-items: center;
 		font-family: var(--font-sans);
-		font-size: 20px;
+		font-size: 1.25rem;
 		font-weight: 600;
 		letter-spacing: 0.02em;
 		text-transform: uppercase;
@@ -470,7 +484,7 @@
 		width: 100%;
 		padding: 0.85rem 1.25rem;
 		font-family: var(--font-sans);
-		font-size: 18px;
+		font-size: 1.125rem;
 		font-weight: 600;
 		letter-spacing: 0.02em;
 		text-transform: none;
@@ -502,7 +516,7 @@
 
 	.lang-toggle {
 		font-family: var(--font-sans);
-		font-size: 16px;
+		font-size: 1rem;
 		font-weight: 600;
 		letter-spacing: 0.08em;
 		color: #FAF9F6;
@@ -549,7 +563,8 @@
 		width: 100%;
 		padding: 0.75rem 1.1rem;
 		font-family: var(--font-sans);
-		font-size: 17px;
+		font-size: 1.0625rem;
+		text-decoration: none;
 		background: none;
 		border: none;
 		cursor: pointer;
@@ -561,12 +576,12 @@
 	.lang-option:hover { background: rgba(255,255,255,0.07); color: #FAF9F6; }
 	.lang-option.active { color: #FAF9F6; font-weight: 700; }
 
-	.lang-code { font-weight: 700; font-size: 15px; letter-spacing: 0.06em; min-width: 26px; }
-	.lang-label { color: inherit; font-size: 16px; }
+	.lang-code { font-weight: 700; font-size: 0.9375rem; letter-spacing: 0.06em; min-width: 26px; }
+	.lang-label { color: inherit; font-size: 1rem; }
 
 	.btn-cta {
 		font-family: var(--font-sans);
-		font-size: 17px;
+		font-size: 1.0625rem;
 		font-weight: 700;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
@@ -596,7 +611,7 @@
 	}
 
 	/* Phones: logo scales with the screen so the hamburger always fits */
-	@media (max-width: 479px) {
+	@media (max-width: 29.9375em) {
 		.nav-inner { padding: 0 1rem; gap: 0.75rem; }
 		.logo { gap: 0.6rem; margin-right: 0; min-width: 0; }
 		.logo-icon { --icon-h: clamp(80px, 25vw, 104px); height: var(--icon-h); transform: translateY(calc(var(--icon-h) / 2 - 38px)); }
@@ -606,7 +621,7 @@
 	}
 
 	/* Tablets and small laptops (hamburger layout): larger logo */
-	@media (min-width: 480px) and (max-width: 1479px) {
+	@media (min-width: 30em) and (max-width: 92.4375em) {
 		.logo-icon { height: 112px; transform: translateY(18px); }
 		.logo:hover .logo-icon { transform: translateY(16px); }
 		.logo-wordmark { height: 34px; }
@@ -616,13 +631,17 @@
 	.mobile-langs { padding: 0.9rem 0 0.25rem; }
 	.mobile-lang-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 	.mobile-lang {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		text-decoration: none;
 		min-width: 52px;
 		min-height: 44px;
 		padding: 0 0.9rem;
 		border: 0;
 		border-radius: 50px;
 		font-family: var(--font-sans);
-		font-size: 15px;
+		font-size: 0.9375rem;
 		font-weight: 700;
 		letter-spacing: 0.1em;
 		color: rgba(250,249,246,0.8);
@@ -674,7 +693,7 @@
 
 	.mobile-link {
 		font-family: var(--font-sans);
-		font-size: 20px;
+		font-size: 1.25rem;
 		font-weight: 600;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
@@ -691,7 +710,7 @@
 
 	.mobile-sublink {
 		font-family: var(--font-sans);
-		font-size: 18px;
+		font-size: 1.125rem;
 		font-weight: 500;
 		color: #FAF9F6;
 		text-decoration: none;
@@ -706,7 +725,7 @@
 		display: inline-block;
 		margin-top: 1rem;
 		font-family: var(--font-sans);
-		font-size: 18px;
+		font-size: 1.125rem;
 		font-weight: 700;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
@@ -718,15 +737,16 @@
 		text-align: center;
 	}
 
-	@media (min-width: 1480px) {
+	@media (min-width: 92.5em) {
 		.logo-icon { height: 136px; transform: translateY(22px); }
 		.logo:hover .logo-icon { transform: translateY(20px); }
 		.logo-wordmark { height: 30px; }
 	}
 
 	/* Full desktop menu, truly centred between logo and actions.
-	   Shown from 1660px, where every language fits at 20px text. */
-	@media (min-width: 1660px) {
+	   Shown from 103.75em (1660px at default text size), where every language fits. In em, so
+	   the hamburger layout takes over when visitors scale up text. */
+	@media (min-width: 103.75em) {
 		.nav-inner {
 			display: grid;
 			grid-template-columns: 1fr auto 1fr;
@@ -738,7 +758,7 @@
 		.mobile-right { display: none; }
 	}
 
-	@media (min-width: 1860px) {
+	@media (min-width: 116.25em) {
 		.logo-wordmark { height: 40px; }
 	}
 
@@ -781,7 +801,7 @@
 
 	.mobile-group-title {
 		font-family: var(--font-sans);
-		font-size: 15px;
+		font-size: 0.9375rem;
 		font-weight: 700;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
@@ -802,11 +822,11 @@
 	}
 
 	/* Tablets and laptops: groups side by side so nothing is hidden */
-	@media (min-width: 700px) {
+	@media (min-width: 43.75em) {
 		.mobile-groups { grid-template-columns: repeat(2, 1fr); }
 		.mobile-group { border-bottom: none; }
 	}
-	@media (min-width: 1100px) {
+	@media (min-width: 68.75em) {
 		.mobile-groups { grid-template-columns: repeat(4, 1fr); }
 		.mobile-menu { padding-left: clamp(1.5rem, 3.5vw, 4rem); padding-right: clamp(1.5rem, 3.5vw, 4rem); }
 	}
@@ -926,7 +946,7 @@
 		margin: 0;
 		padding: 0.55rem 0.9rem 0.65rem;
 		font-family: var(--font-sans);
-		font-size: 12px;
+		font-size: 0.75rem;
 		font-weight: 700;
 		letter-spacing: 0.2em;
 		text-transform: uppercase;
@@ -1031,9 +1051,9 @@
 		display: grid;
 		place-items: center;
 		min-width: 34px;
-		height: 26px;
+		min-height: 26px;
 		border-radius: 6px;
-		font-size: 13px;
+		font-size: 0.8125rem;
 		background: rgba(255,255,255,0.08);
 	}
 	.lang-option.active .lang-code { background: var(--cta); }
@@ -1098,8 +1118,17 @@
 	.mobile-sublink.active { text-decoration: none; }
 	.mobile-cta { border-radius: 10px; box-shadow: 0 10px 24px -10px rgba(155,17,30,0.8); }
 
+	/* Reduced motion: no sliding, scaling or sweeping. Colour and shadow fades stay. */
 	@media (prefers-reduced-motion: reduce) {
 		.nav-dropdown-menu, .nav-dropdown-link, .lang-dropdown, .mobile-menu { animation: none; }
 		.nav-dropdown-menu { transform: translateX(-50%); }
+		.logo-icon { transition: filter 0.2s; }
+		.btn-cta { transition: opacity 0.2s, box-shadow 0.2s, background 0.2s; }
+		.btn-cta:hover, .btn-cta:hover svg { transform: none; }
+		.btn-cta::before { display: none; }
+		.dd-icon { transition: background 0.2s, border-color 0.2s, color 0.2s; }
+		.nav-dropdown-link:hover .dd-icon, .nav-dropdown-link.active .dd-icon { transform: none; }
+		.dd-arrow { transform: none; transition: opacity 0.2s; }
+		.hamburger span, .chevron, .nav-link::after, .btn-cta svg { transition: none; }
 	}
 </style>

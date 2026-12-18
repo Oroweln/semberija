@@ -1,14 +1,16 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { domesticFirms } from '$lib/data';
-	import { reveal } from '$lib/actions/reveal';
-	import { sectors, sectorCount } from '$lib/search';
-	import DirectoryFilters from '$lib/components/DirectoryFilters.svelte';
+	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { domesticFirms } from '#lib/data.js';
+	import { reveal } from '#lib/actions/reveal.js';
+	import { sectors, sectorCount } from '#lib/search.js';
+	import DirectoryFilters from '#lib/components/DirectoryFilters.svelte';
 
 	// Quick picks: sectors with companies on /kompanije, largest first
 	const quick = $derived(
 		sectors
-			.map((s) => ({ id: s.id, label: i18n.t.ecosystem.sectors[s.id], count: sectorCount(s.id), href: `/kompanije?sector=${s.id}` }))
+			.map((s) => ({ id: s.id, label: lists.ecosystemSectors()[s.id], count: sectorCount(s.id), href: `/kompanije?sector=${s.id}` }))
 			.filter((s) => s.count > 0)
 			.sort((a, b) => b.count - a.count)
 			.slice(0, 6)
@@ -31,7 +33,7 @@
 	const totalFirms = $derived(categoryStats.reduce((sum, c) => sum + c.count, 0));
 	const maxCount = $derived(Math.max(1, ...categoryStats.map((c) => c.count)));
 
-	const nameOf = (c: { name_sr: string; name_en: string }) => (i18n.lang === 'sr' ? c.name_sr : c.name_en);
+	const nameOf = (c: { name_sr: string; name_en: string }) => (getLocale() === 'sr' ? c.name_sr : c.name_en);
 
 	// Client-side filter over the category names
 	let query = $state('');
@@ -118,7 +120,7 @@
 {/snippet}
 
 <svelte:head>
-	<title>{i18n.t.ui.categories} — Semberija.app</title>
+	<title>{m.ui_categories()} — Semberija.app</title>
 </svelte:head>
 
 <div class="page-wrap">
@@ -128,9 +130,9 @@
 	<div class="top-lines" aria-hidden="true"></div>
 	<div class="container top-grid">
 		<div>
-			<span class="page-label"><span class="page-label-dot"></span>{i18n.t.nav.directory}</span>
-			<h1>{i18n.t.ui.categories}</h1>
-			<p class="page-sub">{i18n.t.ui.categoriesSub}</p>
+			<span class="page-label"><span class="page-label-dot"></span>{m.nav_directory()}</span>
+			<h1>{m.ui_categories()}</h1>
+			<p class="page-sub">{m.ui_categories_sub()}</p>
 
 			<DirectoryFilters bind:query {quick} onClear={() => (query = '')} />
 		</div>
@@ -138,11 +140,11 @@
 		<div class="top-stats" aria-hidden="true">
 			<div class="top-stat">
 				<strong>{categoryStats.length}</strong>
-				<span>{i18n.t.ui.categories}</span>
+				<span>{m.ui_categories()}</span>
 			</div>
 			<div class="top-stat">
 				<strong>{totalFirms}</strong>
-				<span>{i18n.t.ecosystem.companies}</span>
+				<span>{m.ecosystem_companies()}</span>
 			</div>
 		</div>
 	</div>
@@ -155,7 +157,7 @@
 		<div class="results-head">
 			<span class="results-count" aria-live="polite">
 				<strong>{visible.length}</strong>
-				{i18n.t.ui.categories}
+				{m.ui_categories()}
 			</span>
 			<span class="results-line" aria-hidden="true"></span>
 		</div>
@@ -163,15 +165,15 @@
 		{#if visible.length === 0}
 			<div class="empty">
 				<span class="empty-icon" aria-hidden="true">{@render catIcon('grid', 26)}</span>
-				<p>{i18n.t.ui.noResultsShort}</p>
-				<button type="button" class="empty-clear" onclick={() => (query = '')}>{i18n.t.ecosystem.clear}</button>
+				<p>{m.ui_no_results_short()}</p>
+				<button type="button" class="empty-clear" onclick={() => (query = '')}>{m.ecosystem_clear()}</button>
 			</div>
 		{:else}
 			<div class="cat-grid">
 				{#each visible as cat, i (cat.name_sr)}
 					{@const rank = categoryStats.indexOf(cat)}
 					<a
-						href="/kompanije?cat={encodeURIComponent(nameOf(cat))}"
+						href={localizeHref(`/kompanije?cat=${encodeURIComponent(nameOf(cat))}`)}
 						class="cat-card"
 						class:top={rank < 3 && !query}
 						style="--i:{Math.min(i, 12)}"
@@ -184,13 +186,13 @@
 						<span class="cat-name">{nameOf(cat)}</span>
 						<span class="cat-stat">
 							<span class="cat-count">{cat.count}</span>
-							<span class="cat-count-label">{i18n.t.ecosystem.companies}</span>
+							<span class="cat-count-label">{m.ecosystem_companies()}</span>
 						</span>
 						<span class="cat-bar" aria-hidden="true">
 							<span style="width:{Math.max(5, Math.round((cat.count / maxCount) * 100))}%"></span>
 						</span>
 						<span class="cat-foot">
-							<span class="cat-go">{i18n.t.ui.explore}</span>
+							<span class="cat-go">{m.ui_explore()}</span>
 							<span class="cat-arrow" aria-hidden="true">
 								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 							</span>
@@ -278,7 +280,7 @@
 	}
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.8rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.8rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders (g, j, y): gradient text is clipped to the line box */
@@ -316,7 +318,7 @@
 	}
 	.top-stat strong {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 4vw, 3rem);
+		font-size: clamp(2.2rem, 1.6rem + 2vw, 3rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		line-height: 1;
@@ -352,7 +354,7 @@
 		white-space: nowrap;
 	}
 	/* Phones: the count label may wrap rather than run past the card */
-	@media (max-width: 599px) {
+	@media (max-width: 37.4375em) {
 		.results-count { white-space: normal; min-width: 0; }
 	}
 	.results-count strong {
@@ -615,18 +617,18 @@
 	.empty-clear:hover { color: #FAF9F6; background: var(--navy); }
 
 	/* ─── Responsive ─── */
-	@media (min-width: 600px) {
+	@media (min-width: 37.5em) {
 		.cat-grid { grid-template-columns: repeat(2, 1fr); }
 	}
-	@media (max-width: 599px) {
+	@media (max-width: 37.4375em) {
 		.top-stats { gap: 0.6rem; }
 		.top-stat { padding: 1rem 1.05rem; }
 		.top-stat span { font-size: 0.66rem; letter-spacing: 0.09em; overflow-wrap: anywhere; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.top-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.cat-grid { grid-template-columns: repeat(4, 1fr); }
 		/* Top three span a wider first row: 2 + 1 + 1 columns */
 		.cat-card.top:first-child { grid-column: span 2; }

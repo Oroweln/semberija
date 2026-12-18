@@ -1,21 +1,23 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { reveal } from '$lib/actions/reveal';
-	import { showSampleContent } from '$lib/data';
-	import { enquiryUrl } from '$lib/enquiry';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { reveal } from '#lib/actions/reveal.js';
+	import { showSampleContent } from '#lib/data.js';
+	import { enquiryUrl } from '#lib/enquiry.js';
 
-	const o = $derived(i18n.t.opportunities);
 
-	// Sample opportunities (only shown when showSampleContent is on; sample text exists in sr/en)
-	const samples = $derived([
-		{ kind: 0, title: i18n.lang === 'sr' ? 'Hladnjača kapaciteta 2000 t' : '2000t Cold Storage Facility', desc: i18n.lang === 'sr' ? 'Tražimo investitora za izgradnju hladnjače u okolini Bijeljine.' : 'Seeking investor for cold storage construction near Bijeljina.', range: '€150.000 – €300.000' },
-		{ kind: 1, title: i18n.lang === 'sr' ? 'Distribucija prehrambenih proizvoda' : 'Food Product Distribution', desc: i18n.lang === 'sr' ? 'Tražimo pouzdanog partnera za distribuciju.' : 'Looking for a reliable distribution partner.', range: i18n.lang === 'sr' ? 'Na dogovor' : 'Negotiable' },
-		{ kind: 2, title: i18n.lang === 'sr' ? 'IT outsourcing za lokalne firme' : 'IT Outsourcing for Local Companies', desc: i18n.lang === 'sr' ? 'Agencija traži dugoročne saradnike za IT usluge.' : 'Agency seeking long-term collaborators for IT services.', range: i18n.lang === 'sr' ? 'Dugoročno' : 'Long-term' }
-	]);
+	// Sample opportunities (only shown when showSampleContent is on). The sample text was only
+	// written in Serbian and English, so it/ru/de show the English text in messages/*.json.
+	const samples = [
+		{ kind: 0, title: m.opportunities_sample_1_title(), desc: m.opportunities_sample_1_desc(), range: '€150.000 – €300.000' },
+		{ kind: 1, title: m.opportunities_sample_2_title(), desc: m.opportunities_sample_2_desc(), range: m.opportunities_sample_2_range() },
+		{ kind: 2, title: m.opportunities_sample_3_title(), desc: m.opportunities_sample_3_desc(), range: m.opportunities_sample_3_range() }
+	];
 </script>
 
 <svelte:head>
-	<title>{i18n.t.nav.opportunities} — Semberija.app</title>
+	<title>{m.nav_opportunities()} — Semberija.app</title>
 </svelte:head>
 
 {#snippet kindIcon(i: number, size: number)}
@@ -37,17 +39,17 @@
 	<div class="top-lines" aria-hidden="true"></div>
 	<div class="container hero-grid">
 		<div>
-			<span class="page-label"><span class="page-label-dot"></span>{i18n.t.nav.platform}</span>
-			<h1>{i18n.t.nav.opportunities}</h1>
-			<p class="page-sub">{o.sub}</p>
+			<span class="page-label"><span class="page-label-dot"></span>{m.nav_platform()}</span>
+			<h1>{m.nav_opportunities()}</h1>
+			<p class="page-sub">{m.opportunities_sub()}</p>
 			<div class="hero-btns">
 				<a href={enquiryUrl('b2b')} class="btn-main">
-					<span>{i18n.t.board.submitOpp}</span>
+					<span>{m.board_submit_opp()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
 				</a>
-				<a href="/investicije" class="btn-ghost">{i18n.t.nav.investments}</a>
+				<a href={localizeHref('/investicije')} class="btn-ghost">{m.nav_investments()}</a>
 			</div>
 		</div>
 
@@ -55,10 +57,10 @@
 		<div class="board" aria-hidden="true">
 			<div class="board-head">
 				<span class="board-dot"></span>
-				<span class="board-title">{o.kindsHeading}</span>
+				<span class="board-title">{m.opportunities_kinds_heading()}</span>
 				<span class="board-count">03</span>
 			</div>
-			{#each o.kinds as k, i}
+			{#each lists.opportunitiesKinds() as k, i}
 				<div class="board-row">
 					<span class="board-icon">{@render kindIcon(i, 18)}</span>
 					<span class="board-name">{k.title}</span>
@@ -78,13 +80,13 @@
 				{#each samples as opp}
 					<article class="opp-card">
 						<div class="opp-header">
-							<span class="opp-type"><span class="opp-type-dot" aria-hidden="true"></span>{o.kinds[opp.kind].title}</span>
+							<span class="opp-type"><span class="opp-type-dot" aria-hidden="true"></span>{lists.opportunitiesKinds()[opp.kind].title}</span>
 							<span class="opp-range">{opp.range}</span>
 						</div>
 						<h3>{opp.title}</h3>
 						<p>{opp.desc}</p>
 						<a href={enquiryUrl('b2b')} class="opp-btn">
-							<span>{o.interested}</span>
+							<span>{m.opportunities_interested()}</span>
 							<span class="opp-btn-arrow" aria-hidden="true">
 								<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 							</span>
@@ -109,10 +111,10 @@
 					</span>
 				</div>
 				<div class="board-copy">
-					<h2>{i18n.t.board.oppTitle}</h2>
-					<p>{i18n.t.board.oppDesc}</p>
+					<h2>{m.board_opp_title()}</h2>
+					<p>{m.board_opp_desc()}</p>
 					<a href={enquiryUrl('b2b')} class="btn-main">
-						<span>{i18n.t.board.submitOpp}</span>
+						<span>{m.board_submit_opp()}</span>
 						<span class="btn-main-arrow" aria-hidden="true">
 							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
@@ -122,9 +124,9 @@
 		{/if}
 
 		<!-- Kinds of opportunities -->
-		<span class="section-kicker">{o.kindsHeading}</span>
+		<span class="section-kicker">{m.opportunities_kinds_heading()}</span>
 		<div class="kinds">
-			{#each o.kinds as k, i}
+			{#each lists.opportunitiesKinds() as k, i}
 				<a href={enquiryUrl('b2b')} class="kind" class:featured={i === 0}>
 					<span class="kind-watermark" aria-hidden="true">{@render kindIcon(i, 130)}</span>
 					<span class="kind-head">
@@ -134,7 +136,7 @@
 					<h3>{k.title}</h3>
 					<p>{k.desc}</p>
 					<span class="kind-foot">
-						<span class="kind-go">{i18n.t.board.submitOpp}</span>
+						<span class="kind-go">{m.board_submit_opp()}</span>
 						<span class="kind-arrow" aria-hidden="true">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
@@ -168,11 +170,11 @@
 				</span>
 			</div>
 			<div class="post-text">
-				<span class="section-kicker">{o.postLabel}</span>
-				<h2>{o.postHeading}</h2>
-				<p>{o.postDesc}</p>
+				<span class="section-kicker">{m.opportunities_post_label()}</span>
+				<h2>{m.opportunities_post_heading()}</h2>
+				<p>{m.opportunities_post_desc()}</p>
 				<a href={enquiryUrl('b2b')} class="btn-main">
-					<span>{i18n.t.board.submitOpp}</span>
+					<span>{m.board_submit_opp()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
@@ -257,7 +259,7 @@
 	}
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.8rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.8rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -453,7 +455,7 @@
 	}
 	.board-copy h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.6rem, 3vw, 2.3rem);
+		font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.3rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -678,7 +680,7 @@
 	.post-chip-dot { width: 6px; height: 6px; border-radius: 50%; background: #f06a75; box-shadow: 0 0 0 3px rgba(240,106,117,0.25); }
 	.post-text h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+		font-size: clamp(1.7rem, 1.36rem + 1.7vw, 2.5rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -689,22 +691,28 @@
 	.post-text > p { font-size: 1.02rem; line-height: 1.7; color: #4a525e; max-width: 54ch; margin-bottom: 1.75rem; }
 
 	/* ─── Responsive ─── */
-	@media (min-width: 640px) {
+	@media (min-width: 40em) {
 		.opp-grid { grid-template-columns: repeat(2, 1fr); }
 		.kinds { grid-template-columns: repeat(2, 1fr); }
 		.kind.featured { grid-column: 1 / -1; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.board-empty { grid-template-columns: 0.9fr 1.1fr; }
 		.post-opp { grid-template-columns: 1fr 1fr; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.hero-grid { grid-template-columns: 1.1fr 0.9fr; }
 		.opp-grid, .kinds { grid-template-columns: repeat(3, 1fr); }
 		.kind.featured { grid-column: auto; }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.btn-main, .btn-main-arrow, .opp-card, .opp-btn-arrow, .kind, .kind::before, .kind-icon, .kind-arrow, .kind-watermark { transition: none; }
+		/* Movement off; colour and shadow fades stay */
+		.btn-main, .btn-main-arrow, .kind::before { transition: none; }
+		.opp-card, .kind { transition: box-shadow 0.45s ease; }
+		.opp-btn-arrow { transition: background 0.35s ease; }
+		.kind-icon { transition: background 0.4s ease; }
+		.kind-arrow { transition: background 0.35s ease, color 0.35s ease, box-shadow 0.35s ease; }
+		.kind-watermark { transition: color 0.5s ease; }
 		.btn-main:hover, .btn-main:hover .btn-main-arrow, .opp-card:hover, .opp-btn:hover .opp-btn-arrow, .kind:hover, .kind:hover .kind-icon,
 		.kind:hover .kind-arrow, .kind:hover .kind-watermark { transform: none; }
 	}

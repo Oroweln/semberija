@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { reveal } from '$lib/actions/reveal';
-	import { enquiryUrl } from '$lib/enquiry';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { reveal } from '#lib/actions/reveal.js';
+	import { enquiryUrl } from '#lib/enquiry.js';
 
 	// Highlighted placement in the hero mock-up; format cards and mock zones share it
 	let hovered = $state(-1);
-	const a = $derived(i18n.t.advertising);
 </script>
 
 <svelte:head>
-	<title>{a.title} — Semberija.app</title>
+	<title>{m.advertising_title()} — Semberija.app</title>
 </svelte:head>
 
 {#snippet formatIcon(i: number)}
@@ -33,17 +33,17 @@
 	<div class="top-lines" aria-hidden="true"></div>
 	<div class="container hero-grid">
 		<div>
-			<span class="page-label"><span class="page-label-dot"></span>{i18n.t.promo.label}</span>
-			<h1>{i18n.t.promo.heading}</h1>
-			<p class="page-sub">{i18n.t.promo.desc}</p>
+			<span class="page-label"><span class="page-label-dot"></span>{m.promo_label()}</span>
+			<h1>{m.promo_heading()}</h1>
+			<p class="page-sub">{m.promo_desc()}</p>
 			<div class="hero-btns">
 				<a href={enquiryUrl('oglasavanje')} class="btn-main">
-					<span>{i18n.t.promo.cta}</span>
+					<span>{m.promo_cta()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
 				</a>
-				<a href="#formati" class="btn-ghost">{a.formatsHeading}</a>
+				<a href="#formati" class="btn-ghost">{m.advertising_formats_heading()}</a>
 			</div>
 		</div>
 
@@ -90,9 +90,9 @@
 <section class="adv-body reveal-card" use:reveal id="formati">
 	<div class="body-backdrop" aria-hidden="true"></div>
 	<div class="container">
-		<span class="section-kicker">{a.formatsHeading}</span>
+		<span class="section-kicker">{m.advertising_formats_heading()}</span>
 		<div class="adv-grid">
-			{#each a.options as opt, i}
+			{#each lists.advertisingOptions() as opt, i}
 				<a
 					href={enquiryUrl('oglasavanje')}
 					class="adv-card"
@@ -109,7 +109,7 @@
 					<h2>{opt.title}</h2>
 					<p>{opt.desc}</p>
 					<span class="adv-foot">
-						<span class="adv-go">{i18n.t.promo.cta}</span>
+						<span class="adv-go">{m.promo_cta()}</span>
 						<span class="adv-arrow" aria-hidden="true">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
@@ -136,11 +136,11 @@
 				</span>
 			</div>
 			<div class="aud-copy">
-				<span class="section-kicker">{i18n.t.promo.label}</span>
-				<h2>{a.audienceHeading}</h2>
-				<p>{a.audienceDesc}</p>
+				<span class="section-kicker">{m.promo_label()}</span>
+				<h2>{m.advertising_audience_heading()}</h2>
+				<p>{m.advertising_audience_desc()}</p>
 				<ul class="aud-benefits">
-					{#each a.benefits as b}
+					{#each lists.advertisingBenefits() as b}
 						<li>
 							<span class="aud-check" aria-hidden="true">
 								<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -150,7 +150,7 @@
 					{/each}
 				</ul>
 				<a href={enquiryUrl('oglasavanje')} class="btn-main dark">
-					<span>{i18n.t.promo.cta}</span>
+					<span>{m.promo_cta()}</span>
 					<span class="btn-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
@@ -235,7 +235,7 @@
 	}
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.6rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.6rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -603,7 +603,7 @@
 	}
 	.aud-chip-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #f06a75; box-shadow: 0 0 0 3px rgba(240,106,117,0.25); }
 	/* Phones: equal inset from both card edges; coordinates drop to their own line */
-	@media (max-width: 599px) {
+	@media (max-width: 37.4375em) {
 		.aud-chip {
 			left: 0.85rem;
 			bottom: 0.85rem;
@@ -618,7 +618,7 @@
 	}
 	.aud-copy h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+		font-size: clamp(1.7rem, 1.36rem + 1.7vw, 2.5rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -659,14 +659,14 @@
 	}
 
 	/* ─── Responsive ─── */
-	@media (min-width: 600px) {
+	@media (min-width: 37.5em) {
 		.adv-grid { grid-template-columns: repeat(2, 1fr); }
 		.aud-benefits { grid-template-columns: repeat(2, 1fr); }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.audience { grid-template-columns: 1fr 1fr; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.hero-grid { grid-template-columns: 1.05fr 0.95fr; }
 		.mock { display: block; }
 		.adv-grid { grid-template-columns: repeat(4, 1fr); }

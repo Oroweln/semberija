@@ -1,14 +1,15 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { reveal } from '$lib/actions/reveal';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { reveal } from '#lib/actions/reveal.js';
 
 	// No articles are published yet: the page presents the topics the section will cover
 	// and an honest "coming soon" state (no invented news).
-	const n = $derived(i18n.t.news);
 </script>
 
 <svelte:head>
-	<title>{n.heading} — Semberija.app</title>
+	<title>{m.news_heading()} — Semberija.app</title>
 </svelte:head>
 
 {#snippet topicIcon(i: number)}
@@ -40,12 +41,12 @@
 		<div class="top-lines" aria-hidden="true"></div>
 		<div class="container hero-grid">
 			<div>
-				<span class="page-label"><span class="page-label-dot"></span>{n.label}</span>
-				<h1>{n.heading}</h1>
-				<p class="page-sub">{n.sub}</p>
+				<span class="page-label"><span class="page-label-dot"></span>{m.news_label()}</span>
+				<h1>{m.news_heading()}</h1>
+				<p class="page-sub">{m.news_sub()}</p>
 				<span class="soon-pill">
 					<span class="soon-dot" aria-hidden="true"></span>
-					{i18n.t.ui.newsSoon}
+					{m.ui_news_soon()}
 				</span>
 			</div>
 
@@ -53,7 +54,7 @@
 			<div class="masthead" aria-hidden="true">
 				<div class="mh-top">
 					<span class="mh-brand">Semberija<em>.app</em></span>
-					<span class="mh-tag">{n.label}</span>
+					<span class="mh-tag">{m.news_label()}</span>
 				</div>
 				<div class="mh-lead">
 					<span class="mh-img"></span>
@@ -93,10 +94,10 @@
 					</span>
 				</div>
 				<div class="soon-copy">
-					<h2>{i18n.t.ui.newsSoon}</h2>
-					<p>{i18n.t.ui.newsSoonDesc}</p>
-					<a href="/kontakt" class="btn-main">
-						<span>{i18n.t.ui.contactUs}</span>
+					<h2>{m.ui_news_soon()}</h2>
+					<p>{m.ui_news_soon_desc()}</p>
+					<a href={localizeHref('/kontakt')} class="btn-main">
+						<span>{m.ui_contact_us()}</span>
 						<span class="btn-main-arrow" aria-hidden="true">
 							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 						</span>
@@ -105,9 +106,9 @@
 			</div>
 
 			<!-- Topics the section will cover -->
-			<span class="section-kicker">{n.label}</span>
+			<span class="section-kicker">{m.news_label()}</span>
 			<ul class="topics">
-				{#each n.categories as cat, i}
+				{#each lists.newsCategories() as cat, i}
 					<li class="topic">
 						<span class="topic-icon">{@render topicIcon(i)}</span>
 						<span class="topic-name">{cat}</span>
@@ -182,7 +183,7 @@
 	.page-label-dot { width: 7px; height: 7px; border-radius: 50%; background: #f06a75; box-shadow: 0 0 0 4px rgba(240,106,117,0.2); }
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.8rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.8rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders: gradient text is clipped to the line box */
@@ -303,7 +304,7 @@
 	}
 	.soon-copy h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.6rem, 3vw, 2.3rem);
+		font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.3rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.12;
@@ -368,13 +369,13 @@
 	.topic-num { font-family: var(--font-heading); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; color: rgba(11,52,102,0.3); }
 
 	/* ─── Responsive ─── */
-	@media (max-width: 420px) {
+	@media (max-width: 26.25em) {
 		.topics { grid-template-columns: 1fr; }
 	}
-	@media (min-width: 900px) {
+	@media (min-width: 56.25em) {
 		.soon { grid-template-columns: 0.9fr 1.1fr; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.hero-grid { grid-template-columns: 1.1fr 0.9fr; }
 		.topics { grid-template-columns: repeat(4, 1fr); }
 	}

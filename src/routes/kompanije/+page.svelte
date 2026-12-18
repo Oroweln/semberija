@@ -1,14 +1,16 @@
 <script lang="ts">
-	import { i18n } from '$lib/i18n.svelte';
-	import { investors } from '$lib/data';
-	import { visibleDomestic, matches, industryOptions, locationOptions, sectors, sectorCount } from '$lib/search';
-	import FilterSelect from '$lib/components/FilterSelect.svelte';
-	import { page } from '$app/stores';
+	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import * as lists from '#lib/messageLists.js';
+	import { investors } from '#lib/data.js';
+	import { visibleDomestic, matches, industryOptions, locationOptions, sectors, sectorCount } from '#lib/search.js';
+	import FilterSelect from '#lib/components/FilterSelect.svelte';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { reveal } from '$lib/actions/reveal';
-	import AdPlaceholder from '$lib/components/AdPlaceholder.svelte';
-	import ListingStatus from '$lib/components/ListingStatus.svelte';
-	import { enquiryUrl } from '$lib/enquiry';
+	import { reveal } from '#lib/actions/reveal.js';
+	import AdPlaceholder from '#lib/components/AdPlaceholder.svelte';
+	import ListingStatus from '#lib/components/ListingStatus.svelte';
+	import { enquiryUrl } from '#lib/enquiry.js';
 
 	let search = $state('');
 	let activeCategory = $state('');
@@ -19,7 +21,7 @@
 
 	// Read filters from the URL (homepage search panel uses ?q=&cat=&loc=; category links use ?cat=<category>)
 	$effect(() => {
-		const params = $page.url.searchParams;
+		const params = page.url.searchParams;
 		search = params.get('q') ?? '';
 		activeCategory = params.get('cat') ?? '';
 		activeCity = params.get('city') ?? '';
@@ -27,8 +29,8 @@
 		activeSector = params.get('sector') ?? '';
 		// Show the tab where the results are
 		const f = { q: search, cat: activeCategory, city: activeCity, loc: activeLoc, sector: activeSector };
-		const local = visibleDomestic.filter((c) => matches(c, f, i18n.lang)).length;
-		const inv = investors.filter((c) => matches(c, f, i18n.lang)).length;
+		const local = visibleDomestic.filter((c) => matches(c, f, getLocale())).length;
+		const inv = investors.filter((c) => matches(c, f, getLocale())).length;
 		activeTab = local === 0 && inv > 0 ? 'investors' : 'local';
 	});
 
@@ -39,7 +41,7 @@
 	let spotlight = $state(false);
 	let spotlightTimer: ReturnType<typeof setTimeout>;
 	$effect(() => {
-		if ($page.url.hash !== '#pretraga' || !searchInput) return;
+		if (page.url.hash !== '#pretraga' || !searchInput) return;
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		filterBar.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
 		searchInput.focus({ preventScroll: true });
@@ -65,7 +67,7 @@
 	}
 
 	function clearSector() {
-		goto('/kompanije', { replaceState: true, noScroll: true, keepFocus: true });
+		goto(localizeHref('/kompanije'), { replace: true, reset: false });
 	}
 
 	// Reset every filter; drop URL params too so a reload doesn't bring them back
@@ -74,24 +76,24 @@
 		activeCategory = '';
 		activeCity = '';
 		activeLoc = '';
-		if ($page.url.search) goto('/kompanije', { replaceState: true, noScroll: true, keepFocus: true });
+		if (page.url.search) goto(localizeHref('/kompanije'), { replace: true, reset: false });
 	}
 
 	const filters = $derived({ q: search, cat: activeCategory, city: activeCity, loc: activeLoc, sector: activeSector });
 	const anyFilter = $derived(!!(search || activeCategory || activeCity || activeLoc || activeSector));
-	const filteredLocal = $derived(visibleDomestic.filter((c) => matches(c, filters, i18n.lang)));
-	const filteredInvestors = $derived(investors.filter((c) => matches(c, filters, i18n.lang)));
+	const filteredLocal = $derived(visibleDomestic.filter((c) => matches(c, filters, getLocale())));
+	const filteredInvestors = $derived(investors.filter((c) => matches(c, filters, getLocale())));
 
 	// Industry and location options for the current tab (only those with companies)
 	const tabList = $derived(activeTab === 'local' ? visibleDomestic : investors);
-	const tabIndustries = $derived(industryOptions(i18n.lang, tabList));
-	const tabLocations = $derived(locationOptions(i18n.lang, tabList));
+	const tabIndustries = $derived(industryOptions(tabList));
+	const tabLocations = $derived(locationOptions(tabList));
 
 	const filtered = $derived(activeTab === 'local' ? filteredLocal : filteredInvestors);
 </script>
 
 <svelte:head>
-	<title>{i18n.t.nav.companies} — Semberija.app</title>
+	<title>{m.nav_companies()} — Semberija.app</title>
 </svelte:head>
 
 <div class="page-wrap">
@@ -100,9 +102,9 @@
 	<div class="top-glow" aria-hidden="true"></div>
 	<div class="top-lines" aria-hidden="true"></div>
 	<div class="container">
-		<span class="page-label"><span class="page-label-dot"></span>{i18n.t.nav.directory}</span>
-		<h1>{activeTab === 'local' ? i18n.t.ui.companiesLocal : i18n.t.ui.investorsLabel}</h1>
-		<p class="page-sub">{activeTab === 'local' ? i18n.t.companies.localSub : i18n.t.companies.investorsSub}</p>
+		<span class="page-label"><span class="page-label-dot"></span>{m.nav_directory()}</span>
+		<h1>{activeTab === 'local' ? m.ui_companies_local() : m.ui_investors_label()}</h1>
+		<p class="page-sub">{activeTab === 'local' ? m.companies_local_sub() : m.companies_investors_sub()}</p>
 
 		<!-- Segmented tabs with live counts -->
 		<div class="tabs" role="tablist" style="--pos:{activeTab === 'local' ? 0 : 1}">
@@ -116,7 +118,7 @@
 				onclick={() => switchTab('local')}
 			>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M10 21v-3h4v3"/></svg>
-				<span class="tab-label">{i18n.t.companies.localTab}</span>
+				<span class="tab-label">{m.companies_local_tab()}</span>
 				<span class="tab-count">{filteredLocal.length}</span>
 			</button>
 			<button
@@ -128,7 +130,7 @@
 				onclick={() => switchTab('investors')}
 			>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>
-				<span class="tab-label">{i18n.t.companies.investorsTab}</span>
+				<span class="tab-label">{m.companies_investors_tab()}</span>
 				<span class="tab-count">{filteredInvestors.length}</span>
 			</button>
 		</div>
@@ -143,8 +145,8 @@
 					id="pretraga"
 					bind:this={searchInput}
 					type="search"
-					placeholder={i18n.t.ui.searchPlaceholder}
-					aria-label={i18n.t.ui.searchPlaceholder}
+					placeholder={m.ui_search_placeholder()}
+					aria-label={m.ui_search_placeholder()}
 					bind:value={search}
 					autocomplete="off"
 				/>
@@ -154,7 +156,7 @@
 				<span class="fb-tile" aria-hidden="true">
 					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
 				</span>
-				<FilterSelect id="f-cat" label={i18n.t.bizSearch.industry} allLabel={i18n.t.bizSearch.allIndustries} options={tabIndustries} bind:value={activeCategory} />
+				<FilterSelect id="f-cat" label={m.biz_search_industry()} allLabel={m.biz_search_all_industries()} options={tabIndustries} bind:value={activeCategory} />
 				<svg class="fb-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
 			</div>
 
@@ -163,7 +165,7 @@
 					<span class="fb-tile" aria-hidden="true">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
 					</span>
-					<FilterSelect id="f-loc" label={i18n.t.bizSearch.location} allLabel={i18n.t.bizSearch.allLocations} options={tabLocations} bind:value={activeLoc} />
+					<FilterSelect id="f-loc" label={m.biz_search_location()} allLabel={m.biz_search_all_locations()} options={tabLocations} bind:value={activeLoc} />
 					<svg class="fb-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
 				</div>
 			{/if}
@@ -171,10 +173,10 @@
 
 		{#if !anyFilter && quickSectors.length}
 			<div class="quick">
-				<span class="quick-label">{i18n.t.bizSearch.popular}</span>
+				<span class="quick-label">{m.biz_search_popular()}</span>
 				{#each quickSectors as sector (sector.id)}
-					<a href="/kompanije?sector={sector.id}" class="quick-chip">
-						{i18n.t.ecosystem.sectors[sector.id]}
+					<a href={localizeHref(`/kompanije?sector=${sector.id}`)} class="quick-chip">
+						{lists.ecosystemSectors()[sector.id]}
 						<span class="quick-count">{sector.count}</span>
 					</a>
 				{/each}
@@ -183,17 +185,17 @@
 
 		{#if anyFilter}
 			<div class="active-filters">
-				{#if activeSector && i18n.t.ecosystem.sectors[activeSector]}
+				{#if activeSector && lists.ecosystemSectors()[activeSector]}
 					<span class="af-chip">
-						{i18n.t.ecosystem.active}: <strong>{i18n.t.ecosystem.sectors[activeSector]}</strong>
-						<button type="button" onclick={clearSector} aria-label={i18n.t.ecosystem.clear}>
+						{m.ecosystem_active()}: <strong>{lists.ecosystemSectors()[activeSector]}</strong>
+						<button type="button" onclick={clearSector} aria-label={m.ecosystem_clear()}>
 							<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
 						</button>
 					</span>
 				{/if}
 				<button type="button" class="af-clear" onclick={clearAll}>
 					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-					{i18n.t.ecosystem.clear}
+					{m.ecosystem_clear()}
 				</button>
 			</div>
 		{/if}
@@ -213,7 +215,7 @@
 		<div class="results-head">
 			<span class="results-count" aria-live="polite">
 				<strong>{filtered.length}</strong>
-				{activeTab === 'local' ? i18n.t.ecosystem.companies : i18n.t.companies.investorsTab}
+				{activeTab === 'local' ? m.ecosystem_companies() : m.companies_investors_tab()}
 			</span>
 			<span class="results-line" aria-hidden="true"></span>
 		</div>
@@ -223,9 +225,9 @@
 				<span class="empty-icon" aria-hidden="true">
 					<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/><path d="M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg>
 				</span>
-				<p>{i18n.t.ui.noResults}</p>
+				<p>{m.ui_no_results()}</p>
 				{#if anyFilter}
-					<button type="button" class="af-clear dark" onclick={clearAll}>{i18n.t.ecosystem.clear}</button>
+					<button type="button" class="af-clear dark" onclick={clearAll}>{m.ecosystem_clear()}</button>
 				{/if}
 			</div>
 		{:else}
@@ -233,7 +235,7 @@
 				<!-- These cards show how profiles look; they are not confirmed registered members -->
 				<p class="companies-examples">
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg>
-					{i18n.t.companies.examplesLabel}
+					{m.companies_examples_label()}
 				</p>
 			{/if}
 			<div class="companies-grid">
@@ -244,7 +246,7 @@
 							{#if company.featured}
 								<span class="featured-badge">
 									<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
-									{i18n.t.companies.featured}
+									{m.companies_featured()}
 								</span>
 							{/if}
 							<div class="company-badge">
@@ -253,15 +255,15 @@
 						</div>
 						<div class="company-body">
 							<div class="company-avatar" aria-hidden="true">{company.initials}</div>
-							<span class="company-category">{i18n.lang === 'sr' ? company.category_sr : company.category_en}</span>
+							<span class="company-category">{getLocale() === 'sr' ? company.category_sr : company.category_en}</span>
 							<h3 class="company-name">{company.name}</h3>
 							<span class="company-city">
 								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
 								{company.city}
 							</span>
-							<p class="company-desc">{i18n.lang === 'sr' ? company.desc_sr : company.desc_en}</p>
+							<p class="company-desc">{getLocale() === 'sr' ? company.desc_sr : company.desc_en}</p>
 							<a href={enquiryUrl('b2b', company.name)} class="company-btn">
-								<span>{i18n.t.companies.inquire}</span>
+								<span>{m.companies_inquire()}</span>
 								<span class="company-btn-arrow" aria-hidden="true">
 									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 								</span>
@@ -281,18 +283,18 @@
 					<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
 				</span>
 				<div>
-					<h2>{i18n.t.companies.visibilityHeading}</h2>
-					<p>{i18n.t.companies.visibilitySub}</p>
+					<h2>{m.companies_visibility_heading()}</h2>
+					<p>{m.companies_visibility_sub()}</p>
 				</div>
 			</div>
 			<div class="vb-btns">
-				<a href="/kontakt?tip=registracija" class="vb-main">
-					<span>{i18n.t.nav.listCta}</span>
+				<a href={localizeHref('/kontakt?tip=registracija')} class="vb-main">
+					<span>{m.nav_list_cta()}</span>
 					<span class="vb-main-arrow" aria-hidden="true">
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
 					</span>
 				</a>
-				<a href="/b2b-povezivanje" class="vb-ghost">{i18n.t.companies.visibilityExplore}</a>
+				<a href={localizeHref('/b2b-povezivanje')} class="vb-ghost">{m.companies_visibility_explore()}</a>
 			</div>
 		</div>
 	</div>
@@ -368,7 +370,7 @@
 	}
 	.page-top h1 {
 		font-family: var(--font-heading);
-		font-size: clamp(2.2rem, 5vw, 3.8rem);
+		font-size: clamp(2.2rem, 2rem + 2.5vw, 3.8rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		/* Room for descenders (g, j, y): gradient text is clipped to the line box */
@@ -667,7 +669,7 @@
 		white-space: nowrap;
 	}
 	/* Phones: the count label may wrap rather than run past the card */
-	@media (max-width: 599px) {
+	@media (max-width: 37.4375em) {
 		.results-count { white-space: normal; min-width: 0; }
 	}
 	.results-count strong {
@@ -740,7 +742,7 @@
 		align-content: flex-start;
 		gap: 0.45rem;
 		padding: 0.9rem;
-		height: 92px;
+		min-height: 92px;
 		box-sizing: border-box;
 		overflow: hidden;
 		background:
@@ -943,7 +945,7 @@
 	}
 	.visibility-box h2 {
 		font-family: var(--font-heading);
-		font-size: clamp(1.5rem, 3vw, 2.1rem);
+		font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem);
 		font-weight: 800;
 		letter-spacing: -0.035em;
 		line-height: 1.1;
@@ -998,17 +1000,17 @@
 	.vb-main:focus-visible, .vb-ghost:focus-visible { outline: 2px solid #FAF9F6; outline-offset: 3px; }
 
 	/* ─── Responsive ─── */
-	@media (max-width: 479px) {
+	@media (max-width: 29.9375em) {
 		.tabs { display: grid; width: 100%; }
 		.tab-btn { padding: 0.6rem 0.5rem; gap: 0.4rem; font-size: 0.8rem; }
 		/* Very narrow: label may wrap to two lines rather than being cut */
 		.tab-label { white-space: normal; overflow: visible; text-align: center; }
 		.tab-btn svg { display: none; }
 	}
-	@media (min-width: 600px) {
+	@media (min-width: 37.5em) {
 		.companies-grid { grid-template-columns: repeat(2, 1fr); }
 	}
-	@media (min-width: 860px) {
+	@media (min-width: 53.75em) {
 		/* Search gets the widest segment; works with or without the location select */
 		.filter-bar { grid-template-columns: minmax(0, 1.6fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; }
 		.fb-field + .fb-field::before {
@@ -1022,11 +1024,12 @@
 		}
 		.visibility-box { flex-direction: row; align-items: center; justify-content: space-between; }
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 64em) {
 		.companies-grid { grid-template-columns: repeat(3, 1fr); }
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.filter-bar.spotlight { animation: none; }
+		.fb-chevron { transition: none; }
 		.quick-chip { transition: none; }
 		.quick-chip:hover { transform: none; }
 		.tabs-pill, .company-card, .company-band-pattern, .company-avatar, .company-btn-arrow, .vb-main, .vb-main-arrow { transition: none; }
